@@ -151,8 +151,8 @@ async function ghGet(url, token) {
 async function main() {
   const repo = process.env.GITHUB_REPOSITORY;
   const outDir = process.env.STATS_OUT_DIR || ".";
-  const baseToken = process.env.GITHUB_TOKEN;
-  const trafficToken = process.env.TRAFFIC_TOKEN || baseToken;
+  const baseToken = (process.env.GITHUB_TOKEN || "").trim();
+  const trafficToken = (process.env.TRAFFIC_TOKEN || "").trim() || baseToken;
 
   if (!repo || !baseToken) {
     throw new Error("GITHUB_REPOSITORY and GITHUB_TOKEN environment variables are required.");
@@ -206,7 +206,7 @@ async function main() {
   } catch (err) {
     if (err?.status === 403 || err?.status === 401) {
       console.warn(
-        "[archive-stats] Traffic API requires a PAT secret named TRAFFIC_TOKEN (Administration: Read). Archiving stars/forks/watchers only for now."
+        `[archive-stats] Traffic API returned ${err.status}: ${err.message} (hasCustomTrafficToken=${Boolean((process.env.TRAFFIC_TOKEN || "").trim())}). Archiving stars/forks/watchers only for now.`
       );
       history.trafficEnabled = false;
     } else {
