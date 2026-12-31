@@ -1,13 +1,20 @@
-# Babylonicomicon
+<div align="center">
+  <img src="./assets/babylonicomicon-cover.png" alt="Babylonicomicon — Open-Source AI Grimoire for Web-Native 3D Games" width="320" />
 
-**The open-source AI Grimoire for building Web-Native 3D Games** with **Babylon.js 9 + WebGPU/WebGL2 + Havok Physics + Blender 5.1**.
+  <h1>Babylonicomicon</h1>
+
+  <p><strong>The open-source AI Grimoire for building Web-Native 3D Games</strong><br/>
+  with <strong>Babylon.js 9 + WebGPU/WebGL2 + Havok Physics + Blender 5.1</strong></p>
+
+  <p>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-72f1b8.svg" alt="License: MIT" /></a>
+    <a href="https://www.babylonjs.com/"><img src="https://img.shields.io/badge/Babylon.js-9.x-e0684b.svg" alt="Babylon.js 9" /></a>
+    <a href="https://www.w3.org/TR/webgpu/"><img src="https://img.shields.io/badge/WebGPU-Ready-4ea1f3.svg" alt="WebGPU Ready" /></a>
+    <a href="https://www.blender.org/"><img src="https://img.shields.io/badge/Blender-5.1%20Headless%20QA-f5792a.svg" alt="Blender 5.1" /></a>
+  </p>
+</div>
 
 > Clone one repo, open your AI coding agent (**Antigravity, Claude Code, Codex, or Cursor**), and either **build a 3D browser game from scratch** OR **point AI at an existing game (repo, video, or screenshots)** to extract its *Game DNA* and summon an original, instant-loading 60 FPS web game.
-
-[![License: MIT](https://img.shields.io/badge/License-MIT-72f1b8.svg)](./LICENSE)
-[![Babylon.js 9](https://img.shields.io/badge/Babylon.js-9.x-e0684b.svg)](https://www.babylonjs.com/)
-[![WebGPU Ready](https://img.shields.io/badge/WebGPU-Ready-4ea1f3.svg)](https://www.w3.org/TR/webgpu/)
-[![Blender 5.1](https://img.shields.io/badge/Blender-5.1%20Headless%20QA-f5792a.svg)](https://www.blender.org/)
 
 ---
 
