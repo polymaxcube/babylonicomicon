@@ -11,6 +11,8 @@
     <a href="https://www.babylonjs.com/"><img src="https://img.shields.io/badge/Babylon.js-9.x-e0684b.svg" alt="Babylon.js 9" /></a>
     <a href="https://www.w3.org/TR/webgpu/"><img src="https://img.shields.io/badge/WebGPU-Ready-4ea1f3.svg" alt="WebGPU Ready" /></a>
     <a href="https://www.blender.org/"><img src="https://img.shields.io/badge/Blender-5.1%20Headless%20QA-f5792a.svg" alt="Blender 5.1" /></a>
+    <a href="https://github.com/polymaxcube/babylonicomicon/stargazers"><img src="https://img.shields.io/github/stars/polymaxcube/babylonicomicon?style=flat&color=f5c542" alt="GitHub Stars" /></a>
+    <a href="https://github.com/polymaxcube/babylonicomicon/network/members"><img src="https://img.shields.io/github/forks/polymaxcube/babylonicomicon?style=flat&color=8af0c4" alt="GitHub Forks" /></a>
   </p>
 </div>
 
@@ -135,8 +137,22 @@ babylonicomicon/
 
 ---
 
+## Built With Babylonicomicon (Showcase)
+
+Built a browser 3D game using Babylonicomicon? Share your playable link in **[GitHub Discussions](https://github.com/polymaxcube/babylonicomicon/discussions)** to get featured here!
+
+You can also add this badge to your game's `README.md`:
+
+```markdown
+[![Built with Babylonicomicon](https://img.shields.io/badge/Built%20with-Babylonicomicon-b8332a?style=flat-square)](https://github.com/polymaxcube/babylonicomicon)
+```
+
+---
+
 ## Contributing & License
 
 Pull requests for new Skills ("Spells"), starter templates, and verification scripts are very welcome — see [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+- Lifetime repo growth & traffic logs are automatically archived weekly on the [`stats` branch](https://github.com/polymaxcube/babylonicomicon/tree/stats) without adding any tracking code to your games.
 
 Released under the [MIT License](./LICENSE).
