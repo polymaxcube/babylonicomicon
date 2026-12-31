@@ -1,0 +1,23 @@
+{
+  "mapId": "starter_facility",
+  "name": "Babylonicomicon Starter Chamber",
+  "tileSize": 2.5,
+  "wallHeight": 3.8,
+  "legend": {
+    "#": "solid wall with Havok static collider",
+    ".": "walkable floor",
+    "P": "player Level 1 spawn",
+    "D": "sliding security gate (requires keycard or press E)",
+    "K": "keycard pickup (press E)",
+    "G": "extraction / goal beacon"
+  },
+  "grid": [
+    "#########",
+    "#P.....K#",
+    "#.......#",
+    "####D####",
+    "#.......#",
+    "#...G...#",
+    "#########"
+  ]
+}

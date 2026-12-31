@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Babylonicomicon — Web-Native 3D Game Starter</title>
+  </head>
+  <body>
+    <canvas id="renderCanvas"></canvas>
+    <div id="hudOverlay">
+      <div id="crosshair"></div>
+      <div id="interactPrompt" class="hidden"></div>
+      <div id="controlsHint">
+        Click canvas to lock mouse · <b>WASD</b> Move · <b>Shift</b> Sprint · <b>Space</b> Jump ·
+        <b>V</b> 1st/3rd View · <b>E</b> Interact · <b>R</b> Respawn · <b>F3</b> Perf Monitor
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

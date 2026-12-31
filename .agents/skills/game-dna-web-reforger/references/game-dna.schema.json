@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Babylonicomicon Game DNA Blueprint",
+  "description": "Structured blueprint extracted from an existing game (repo, video, or screenshots) to forge an original web-native Babylon.js game.",
+  "type": "object",
+  "required": ["project", "coreLoop", "camera", "player", "world", "webBudgets"],
+  "properties": {
+    "project": {
+      "type": "object",
+      "required": ["title", "genre", "sourceType", "originalTheme"],
+      "properties": {
+        "title": { "type": "string" },
+        "genre": { "type": "string" },
+        "sourceType": { "enum": ["unity-repo", "godot-repo", "web-repo", "video", "screenshots", "spec"] },
+        "originalTheme": { "type": "string", "description": "Fresh clean-room visual identity and setting." }
+      }
+    },
+    "coreLoop": {
+      "type": "object",
+      "required": ["objective", "failCondition", "winCondition", "restartBehavior"],
+      "properties": {
+        "objective": { "type": "string" },
+        "progression": { "type": "string" },
+        "failCondition": { "type": "string" },
+        "winCondition": { "type": "string" },
+        "restartBehavior": { "type": "string" }
+      }
+    },
+    "camera": {
+      "type": "object",
+      "required": ["mode", "fovRad"],
+      "properties": {
+        "mode": { "enum": ["first-person", "third-person", "toggle-1st-3rd", "top-down", "isometric", "side-scroller"] },
+        "fovRad": { "type": "number" },
+        "distanceM": { "type": "number" },
+        "shoulderOffsetX": { "type": "number" },
+        "pitchDeg": { "type": "number" }
+      }
+    },
+    "player": {
+      "type": "object",
+      "required": ["walkSpeedMps", "sprintSpeedMps", "canJump"],
+      "properties": {
+        "walkSpeedMps": { "type": "number" },
+        "sprintSpeedMps": { "type": "number" },
+        "canJump": { "type": "boolean" },
+        "jumpHeightM": { "type": "number" },
+        "actions": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "role", "states"],
+        "properties": {
+          "id": { "type": "string" },
+          "role": { "enum": ["enemy", "npc", "interactable", "pickup", "hazard", "vehicle"] },
+          "states": { "type": "array", "items": { "type": "string" } },
+          "aggroRadiusM": { "type": "number" },
+          "assetPlan": { "type": "string" }
+        }
+      }
+    },
+    "world": {
+      "type": "object",
+      "required": ["layoutStyle", "lightingMood"],
+      "properties": {
+        "layoutStyle": { "enum": ["ascii-grid", "connected-rooms", "open-arena", "linear-corridor"] },
+        "tileSizeM": { "type": "number" },
+        "lightingMood": { "type": "string" },
+        "fogDensity": { "type": "number" },
+        "paletteHex": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "webBudgets": {
+      "type": "object",
+      "required": ["maxLightsOnMesh", "targetFps", "maxDrawCalls"],
+      "properties": {
+        "maxLightsOnMesh": { "type": "integer", "maximum": 4 },
+        "targetFps": { "type": "integer" },
+        "maxDrawCalls": { "type": "integer" },
+        "maxHeroGlbMb": { "type": "number" },
+        "mobileTouchSupport": { "type": "boolean" }
+      }
+    }
+  }
+}

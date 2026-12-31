@@ -1,0 +1,135 @@
+# Babylonicomicon
+
+**The open-source AI Grimoire for building Web-Native 3D Games** with **Babylon.js 9 + WebGPU/WebGL2 + Havok Physics + Blender 5.1**.
+
+> Clone one repo, open your AI coding agent (**Antigravity, Claude Code, Codex, or Cursor**), and either **build a 3D browser game from scratch** OR **point AI at an existing game (repo, video, or screenshots)** to extract its *Game DNA* and summon an original, instant-loading 60 FPS web game.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-72f1b8.svg)](./LICENSE)
+[![Babylon.js 9](https://img.shields.io/badge/Babylon.js-9.x-e0684b.svg)](https://www.babylonjs.com/)
+[![WebGPU Ready](https://img.shields.io/badge/WebGPU-Ready-4ea1f3.svg)](https://www.w3.org/TR/webgpu/)
+[![Blender 5.1](https://img.shields.io/badge/Blender-5.1%20Headless%20QA-f5792a.svg)](https://www.blender.org/)
+
+---
+
+## Why Babylonicomicon? (6 Selling Points)
+
+Most "AI game starter prompts" create ugly grey cubes, blow up WebGPU with 12+ lights, ship 300 MB unoptimized `.glb` files, or let AI blindly guess performance fixes. **Babylonicomicon** distills real production Babylon.js + Blender engineering into modular skills, scripts, and hard browser guardrails:
+
+1. **Game DNA Reader → Web-Native Reforger (`game-dna-web-reforger`)**  
+   Feed AI an existing game folder (Unity, Godot, Three.js, PlayCanvas, Roblox), a gameplay `.mp4` clip, or screenshots. AI extracts a clean `game-dna.json` blueprint (camera, speeds, physics, AI states, room topology) and builds an **original, clean-room, browser-first Babylon.js game** — never a bloated desktop export or stolen assets.
+2. **Built-in `[F3]` AI Telemetry HUD (`RuntimePerfHud.ts`)**  
+   Stop asking AI to *"make it faster"* blindly. Press **`F3`** in-game (0% overhead when closed!) to inspect real-time FPS, 3× HiDPI spike sparkline, CPU subsystem breakdown, real per-mesh light count (`maxLightsOnMesh / 4`), and click **`EXPORT JSON`** (or `Shift+F3` during Pointer Lock) to hand hard telemetry straight to your AI agent.
+3. **Lossless-Geometry GLB Compression (`scripts/optimize-glb.mjs`)**  
+   Shrinks `.glb` assets by **60%–98%** with **zero triangles lost** using GPU-native `KHR_mesh_quantization` (I8 normals, U16 UVs, U8 weights, U16 indices), `EXT_texture_webp` (via `ffmpeg`), dead UV slot stripping, and removal of expensive `clearcoat`/`transmission` passes.
+4. **Real Blender 5.1 Modeling, Cloth & Rigging + Headless Visual QA**  
+   Includes production skills for organic stylized characters, 3-tier ribbon anime hair, real simulated 3D cloth garments (banning shrink-wrapped body-paint), and geodesic quadruped rigging — paired with `scripts/blender/qa_turnaround_render.py` so AI visually inspects 4-angle EEVEE renders before exporting.
+5. **Web-First Hard Budgets & Tree-Shaking Built In**  
+   Ships `scripts/babylonTreeShakePlugin.mjs` (rewriting `@babylonjs/core` barrel imports to leaf modules at Vite build time), strict `<= 4` lights/mesh validation (`scripts/validate-glb.mjs`), and safe `AssetContainer` disposal rules.
+6. **Universal Multi-Agent Design (MIT Licensed)**  
+   Uses lean `AGENTS.md` always-on rules + progressive-disclosure `.agents/skills/*/SKILL.md` manuals compatible with **Antigravity, Codex, Claude Code, and Cursor** with zero vendor lock-in.
+
+---
+
+## 60-Second Quickstart
+
+```bash
+git clone https://github.com/polymaxcube/babylonicomicon.git my-web-game
+cd my-web-game
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173` in Chrome/Edge:
+- Click the canvas to lock mouse · **`WASD`** move · **`Shift`** sprint · **`Space`** jump · **`V`** toggle 1st/3rd person · **`E`** pick up keycard & unlock gate · **`R`** clean respawn.
+- Press **`F3`** (or open `http://localhost:5173/?perf=1`) to launch the **Runtime Performance Monitor** and test **`EXPORT JSON`**.
+
+---
+
+## How to Use It (Plain English)
+
+Open the cloned folder inside your AI coding agent (**Antigravity, Cursor, Claude Code, or Codex**). The AI reads `AGENTS.md` and loads `.agents/skills/` automatically whenever you ask for something.
+
+### Mode 1 — Build a New 3D Web Game Step by Step
+Talk to the AI one small step at a time (see [prompts/01-build-from-scratch.md](./prompts/01-build-from-scratch.md) for English & Thai copy-paste prompts):
+1. **Map & Loop**: *"Expand `starterLevel.json` into a 3-room horror lab with 2 locked gates, a hiding cabinet, and a patrolling monster."*
+2. **Blender 3D Models**: *"Generate a stylized scout hero and an industrial sliding gate in Blender 5.1, inspect the 4-panel EEVEE QA renders, optimize and validate the GLBs, and put them in the scene."*
+3. **3D Menu**: *"Create a 3D main menu using `babylon-aaa-3d-menu` showing the hero in front of the locked gate."*
+4. **Optimize With Real Data**: Play in Chrome → press **`F3`** → click **`EXPORT JSON`** → paste into AI: *"Optimize my scene using this F3 report."*
+
+### Mode 2 — Read an Existing Game & Forge a Web-Native Version
+Point AI at an existing game folder OR drop a short clip/screenshots into `reference/` (see [prompts/02-reforge-existing-game.md](./prompts/02-reforge-existing-game.md)):
+- **From a Unity / Godot / Three.js folder:**
+  > *"Use `game-dna-web-reforger` to read `C:\Games\MyOldProject`. Extract its Game DNA into `game-dna.json`, confirm the checklist with me, then build a 60 FPS web-native Babylon.js version with a fresh original theme."*
+- **From a gameplay video or screenshots (no source code):**
+  > *"Watch `reference/clip.mp4`. Extract its camera feel, gameplay loop, lighting mood, and HUD into `game-dna.json`, then build an original web-native Babylon.js greybox first before generating original Blender 5.1 models."*
+
+---
+
+## The Grimoire Skill Index (`.agents/skills/`)
+
+| Skill | Purpose | Verification Gate |
+|---|---|---|
+| [`game-dna-web-reforger`](./.agents/skills/game-dna-web-reforger/SKILL.md) | Read an existing game (repo / video / screenshots) → `game-dna.json` → original web-native Babylon.js game | Greybox feel check + `[F3]` report |
+| [`babylon-project-bootstrap`](./.agents/skills/babylon-project-bootstrap/SKILL.md) | Vite + Babylon 9 + WebGPU/WebGL2 + Havok WASM + `GameBoard` + tree-shaking | `npm run build` |
+| [`babylon-scene-and-maps`](./.agents/skills/babylon-scene-and-maps/SKILL.md) | JSON maps, Havok colliders, inner-wall decals, sliding gates, `[E]` interactables, dev studio saves | Colliders + `<= 4` lights check |
+| [`babylon-character-controller`](./.agents/skills/babylon-character-controller/SKILL.md) | Havok capsule movement, 1st/3rd camera toggle (`V`), pointer lock, mobile touch, bone-fitted weapons | Movement + `R` clean reset check |
+| [`babylon-aaa-3d-menu`](./.agents/skills/babylon-aaa-3d-menu/SKILL.md) | 45–50mm portrait FOV, 3-column UI grid, 3/4 stance, cool key / warm rim lighting, safe thumbnails | 16:9 + mobile framing + `[F3]` |
+| [`babylon-perf-and-glb-opt`](./.agents/skills/babylon-perf-and-glb-opt/SKILL.md) | `[F3]` `EXPORT JSON` AI loop, lossless WebP + `KHR_mesh_quantization` GLB optimizer, skeletal LOD | `validate-glb.mjs` + `[F3]` p95 |
+| [`blender-procedural-props`](./.agents/skills/blender-procedural-props/SKILL.md) | Headless Blender 5.1 `bpy`/`bmesh` props, `+Z` orientation, PBR textures, `rotationQuaternion` rule | EEVEE 4-panel + `validate-glb.mjs` |
+| [`blender-stylized-characters`](./.agents/skills/blender-stylized-characters/SKILL.md) | Organic lofts, gap-free deltoid joints, 6-point ribbon anime hair, fBm/grime PBR | 4-panel + pose stress-test EEVEE |
+| [`blender-cloth-garments`](./.agents/skills/blender-cloth-garments/SKILL.md) | Real simulated 3D garments, single-walled proxy colliders, `Solidify` hems, weight transfer | 4-view + walk/seated EEVEE QA |
+| [`blender-npc-rigging`](./.agents/skills/blender-npc-rigging/SKILL.md) | Welding UV-split AI GLBs, humanoid/quadruped rigging, geodesic tails, anti-moonwalk gaits | Pose EEVEE QA + `validate-glb.mjs` |
+
+---
+
+## Included CLI Tools & Core Utilities
+
+```bash
+# Lossless-geometry GLB compression (WebP + KHR_mesh_quantization + dead UV strip)
+npm run glb:optimize -- public/models --max-tex 1024 --webp-q 84
+
+# Validate GLBs against WebGPU 0-light & triangle/size budgets (zero browser needed)
+npm run glb:validate -- public/models --strict
+
+# Render 4-angle Blender 5.1 EEVEE visual QA turnaround PNGs
+blender --background --python scripts/blender/qa_turnaround_render.py -- \
+  --input public/models/hero.glb --output-dir qa-preview/hero
+```
+
+| File | What It Gives You Out of the Box |
+|---|---|
+| [`src/core/RuntimePerfHud.ts`](./src/core/RuntimePerfHud.ts) | Zero-overhead `[F3]` Perf Monitor (`EXPORT JSON`, `Shift+F3`, draggable, 75%–300% zoom, WebGPU light counter) |
+| [`src/core/GameBoard.ts`](./src/core/GameBoard.ts) | Clean scene lifecycle switcher & render loop |
+| [`src/core/weaponFit.ts`](./src/core/weaponFit.ts) | Scale-aware hand-bone weapon attachment helper |
+| [`src/core/snapshots.ts`](./src/core/snapshots.ts) | Safe offscreen `RenderTargetTexture` thumbnail renderer (never breaks live GUI) |
+| [`scripts/babylonTreeShakePlugin.mjs`](./scripts/babylonTreeShakePlugin.mjs) | Automatic `@babylonjs/core` barrel-to-leaf Vite tree-shaker |
+
+---
+
+## Repository Structure
+
+```text
+babylonicomicon/
+├── AGENTS.md                        # Always-on web-native 3D engineering rules
+├── .agents/skills/                  # 10 modular AI skills (Antigravity / Codex / Claude / Cursor)
+├── prompts/                         # Copy-paste prompt cookbooks (EN + TH)
+├── scripts/
+│   ├── babylonTreeShakePlugin.mjs   # Vite build-time Babylon barrel tree-shaker
+│   ├── optimize-glb.mjs             # Lossless-geometry WebP + KHR_mesh_quantization optimizer
+│   ├── validate-glb.mjs             # Headless WebGPU GLB guardrail validator
+│   └── blender/
+│       └── qa_turnaround_render.py  # Headless Blender 5.1 EEVEE 4-panel turnaround renderer
+└── src/
+    ├── main.ts                      # WebGPU -> WebGL2 bootstrap
+    ├── core/                        # GameBoard, RuntimePerfHud [F3], weaponFit, snapshots
+    ├── data/maps/starterLevel.json  # Editable ASCII JSON level
+    └── models/                      # StarterScene, MapRuntime, StarterCharacter (Havok)
+```
+
+---
+
+## Contributing & License
+
+Pull requests for new Skills ("Spells"), starter templates, and verification scripts are very welcome — see [CONTRIBUTING.md](./CONTRIBUTING.md).
+
+Released under the [MIT License](./LICENSE).
