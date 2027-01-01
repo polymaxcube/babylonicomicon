@@ -45,11 +45,24 @@ export class GameBoard {
   }
 
   public start(): void {
+    let reportedRenderError = false;
     this.engine.runRenderLoop(() => {
       const scene = this._activeScene;
       if (!scene || scene.isDisposed || !scene.activeCamera) return;
-      scene.render();
-      this.perfHud.tick(scene);
+      try {
+        scene.render();
+        this.perfHud.tick(scene);
+      } catch (err) {
+        if (!reportedRenderError) {
+          reportedRenderError = true;
+          console.error("[GameBoard] Render loop error:", err);
+          const prompt = document.getElementById("interactPrompt");
+          if (prompt) {
+            prompt.textContent = `Render Error: ${err instanceof Error ? err.message : String(err)}`;
+            prompt.classList.remove("hidden");
+          }
+        }
+      }
     });
   }
 

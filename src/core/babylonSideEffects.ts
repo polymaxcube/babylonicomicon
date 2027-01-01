@@ -11,6 +11,7 @@
 import "@babylonjs/core/Misc/fileTools.js";
 import "@babylonjs/core/Misc/dumpTools.js";
 import "@babylonjs/core/Shaders/ShadersInclude/sceneFragmentDeclaration.js";
+import "@babylonjs/core/Engines/AbstractEngine/index.js";
 import "@babylonjs/core/Engines/Extensions/index.js";
 import "@babylonjs/core/Engines/WebGPU/Extensions/index.js";
 import "@babylonjs/core/Materials/standardMaterial.js";
