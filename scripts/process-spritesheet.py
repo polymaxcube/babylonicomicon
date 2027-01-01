@@ -56,7 +56,8 @@ def remove_chroma_green_and_despill(rgba: np.ndarray) -> np.ndarray:
     max_rb = np.maximum(r, b)
     greenness = g - max_rb
 
-    alpha = np.clip((68.0 - greenness) / (68.0 - 22.0), 0.0, 1.0)
+    chroma_candidate = g > 95.0
+    alpha = np.where(chroma_candidate, np.clip((68.0 - greenness) / (68.0 - 22.0), 0.0, 1.0), 1.0)
     alpha[(greenness > 56.0) & (g > 105.0)] = 0.0
     alpha = np.where(alpha < 0.28, 0.0, alpha)
     alpha = np.where(alpha > 0.86, 1.0, alpha)

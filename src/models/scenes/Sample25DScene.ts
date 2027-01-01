@@ -428,9 +428,9 @@ export async function createSample25DScene(
   embers.blendMode = ParticleSystem.BLENDMODE_ADD;
   embers.start();
 
-  // --- Lit HD-2D Anime Schoolgirl Heroine (4x4 Baseline-Locked Spritesheet receiving real 3D lights) ---
+  // --- Lit HD-2D Thai Student Uniform Heroine (4x4 Baseline-Locked Spritesheet receiving real 3D lights) ---
   const heroSheetTex = new Texture(
-    "./textures/schoolgirl_spritesheet.png",
+    "./textures/schoolgirl_spritesheet.png?v=2",
     scene,
     true, // noMipmap: keeps crisp anime outlines & collar stripes sharp at any zoom
     true, // invertY: Babylon standard (row 0 = top of PNG)
