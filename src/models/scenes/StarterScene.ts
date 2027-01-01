@@ -8,27 +8,28 @@ import {
   Scene,
   Vector3,
 } from "@babylonjs/core";
-import HavokPhysics from "@babylonjs/havok";
 import starterLevel from "@/data/maps/starterLevel.json";
 import { StarterCharacter } from "@/models/characters/StarterCharacter";
 import { buildAsciiMap, type InteractableTarget } from "@/models/world/MapRuntime";
 
 /**
  * Playable starter chamber proving WebGPU-safe lighting (<= 4 lights),
- * Havok physics, JSON-driven maps, 1st/3rd camera toggle, and [E] interaction.
+ * lazy-loaded Havok Physics V2, JSON-driven maps, 1st/3rd camera toggle, and [E] interaction.
  */
 export async function createStarterScene(
   engine: AbstractEngine,
   canvas: HTMLCanvasElement
 ): Promise<Scene> {
   const scene = new Scene(engine);
-  scene.metadata = { type: "StarterChamber" };
+  scene.metadata = { type: "StarterChamber_3D" };
   scene.clearColor = new Color4(0.04, 0.06, 0.09, 1);
   scene.fogMode = Scene.FOGMODE_EXP2;
   scene.fogDensity = 0.028;
   scene.fogColor = new Color3(0.04, 0.06, 0.09);
 
-  // Initialize Havok Physics WASM
+  // Lazy-load Havok Physics WASM only when entering 3D physics scenes
+  const havokMod = await import("@babylonjs/havok");
+  const HavokPhysics = havokMod.default;
   const havok = await HavokPhysics();
   scene.enablePhysics(new Vector3(0, -18, 0), new HavokPlugin(true, havok));
 

@@ -3,6 +3,9 @@ import "@babylonjs/loaders/glTF";
 import { Engine, WebGPUEngine, type AbstractEngine } from "@babylonjs/core";
 import { GameBoard } from "@/core/GameBoard";
 import { createStarterScene } from "@/models/scenes/StarterScene";
+import { createSample25DScene } from "@/models/scenes/Sample25DScene";
+
+type DemoMode = "3d" | "25d";
 
 async function createBestEngine(canvas: HTMLCanvasElement): Promise<AbstractEngine> {
   try {
@@ -27,13 +30,60 @@ async function createBestEngine(canvas: HTMLCanvasElement): Promise<AbstractEngi
   });
 }
 
+function updateHudChrome(mode: DemoMode): void {
+  const crosshair = document.getElementById("crosshair");
+  const hint = document.getElementById("controlsHint");
+  const btn3d = document.getElementById("modeBtn3d");
+  const btn25d = document.getElementById("modeBtn25d");
+
+  if (crosshair) crosshair.style.display = mode === "3d" ? "block" : "none";
+  btn3d?.classList.toggle("active", mode === "3d");
+  btn25d?.classList.toggle("active", mode === "25d");
+
+  if (hint) {
+    hint.innerHTML =
+      mode === "3d"
+        ? `Click canvas to lock mouse · <b>WASD</b> Move · <b>Shift</b> Sprint · <b>Space</b> Jump · <b>V</b> 1st/3rd · <b>E</b> Interact · <b>R</b> Respawn · <b>F3</b> Perf`
+        : `<b>A/D or ←/→</b> Move · <b>Space/W</b> Jump &amp; Double Jump · <b>Shift</b> Dash · <b>O</b> Toggle 2.5D / Pure 2D · <b>R</b> Reset · <b>F3</b> Perf`;
+  }
+}
+
 async function bootstrap(): Promise<void> {
   const canvas = document.getElementById("renderCanvas") as HTMLCanvasElement | null;
   if (!canvas) throw new Error("Missing #renderCanvas element");
 
   const engine = await createBestEngine(canvas);
   const board = new GameBoard(engine, canvas);
-  await board.switchScene((eng, cvs) => createStarterScene(eng, cvs));
+
+  const params = new URLSearchParams(window.location.search);
+  let activeMode: DemoMode = params.get("mode")?.toLowerCase() === "25d" ? "25d" : "3d";
+  let switching = false;
+
+  const loadMode = async (mode: DemoMode) => {
+    if (switching) return;
+    switching = true;
+    try {
+      activeMode = mode;
+      updateHudChrome(mode);
+      await board.switchScene((eng, cvs) =>
+        mode === "25d" ? createSample25DScene(eng, cvs) : createStarterScene(eng, cvs)
+      );
+    } finally {
+      switching = false;
+    }
+  };
+
+  document.getElementById("modeBtn3d")?.addEventListener("click", () => {
+    if (activeMode !== "3d") void loadMode("3d");
+  });
+  document.getElementById("modeBtn25d")?.addEventListener("click", () => {
+    if (activeMode !== "25d") void loadMode("25d");
+  });
+  document.getElementById("perfToggleBtn")?.addEventListener("click", () => {
+    board.perfHud.toggle();
+  });
+
+  await loadMode(activeMode);
   board.start();
 
   window.addEventListener("beforeunload", () => {

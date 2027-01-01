@@ -28,6 +28,45 @@ body,
   z-index: 10;
 }
 
+#modeBar {
+  position: fixed;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+  z-index: 20;
+}
+
+.mode-btn {
+  padding: 7px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(9, 13, 20, 0.84);
+  color: #c7d6e6;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 140ms ease, border-color 140ms ease;
+}
+
+.mode-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.mode-btn.active {
+  background: rgba(214, 60, 47, 0.34);
+  border-color: rgba(242, 118, 102, 0.78);
+  color: #fff4ee;
+}
+
+.mode-btn.accent {
+  border-color: rgba(114, 241, 184, 0.48);
+  color: #8af0c4;
+}
+
 #crosshair {
   position: fixed;
   left: 50%;

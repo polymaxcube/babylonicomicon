@@ -7,6 +7,7 @@
   with <strong>Babylon.js 9 + WebGPU/WebGL2 + Havok Physics + Blender 5.1</strong></p>
 
   <p>
+    <a href="https://polymaxcube.github.io/babylonicomicon/demo/?mode=25d"><img src="https://img.shields.io/badge/▶_Try_Live-2.5D_HD--2D_Demo-e04d3e?style=flat" alt="Live 2.5D Demo" /></a>
     <a href="https://polymaxcube.github.io/babylonicomicon/"><img src="https://img.shields.io/badge/Docs-GitHub_Pages-8af0c4?style=flat" alt="Documentation Site" /></a>
     <a href="./llms.txt"><img src="https://img.shields.io/badge/AI_Index-llms.txt-b8332a?style=flat" alt="llms.txt" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-72f1b8.svg" alt="License: MIT" /></a>
@@ -59,9 +60,9 @@ npx skills add polymaxcube/babylonicomicon
 **Option C — Upload All-in-One `.zip` Skill for AiPASS / Claude / ChatGPT Custom Skills:**  
 Download [`aipass-skill/babylonicomicon-aipass-skill.zip`](./aipass-skill/README.md) ([1-click download](https://github.com/polymaxcube/babylonicomicon/releases/download/v0.2.0/babylonicomicon-aipass-skill.zip)) and upload it directly without unzipping.
 
-Open `http://localhost:5173` in Chrome/Edge:
-- Click the canvas to lock mouse · **`WASD`** move · **`Shift`** sprint · **`Space`** jump · **`V`** toggle 1st/3rd person · **`E`** pick up keycard & unlock gate · **`R`** clean respawn.
-- Press **`F3`** (or open `http://localhost:5173/?perf=1`) to launch the **Runtime Performance Monitor** and test **`EXPORT JSON`**.
+Open `http://localhost:5173` in Chrome/Edge (or try the live hosted demo at **[`polymaxcube.github.io/babylonicomicon/demo/?mode=25d`](https://polymaxcube.github.io/babylonicomicon/demo/?mode=25d)**):
+- Use the top-left switcher to jump between **`3D Havok Chamber`** and **`2.5D HD-2D Crypt`** (press **`O`** in 2.5D to toggle live between **2.5D Perspective** and **Pure 2D Orthographic**!).
+- Press **`F3`** (or open `?perf=1`) to launch the **Runtime Performance Monitor** and test **`EXPORT JSON`**.
 
 ---
 
@@ -92,11 +93,12 @@ Point AI at an existing game folder OR drop a short clip/screenshots into `refer
 
 ---
 
-## The Grimoire Skill Index (13 Skills in `.agents/skills/`)
+## The Grimoire Skill Index (14 Skills in `.agents/skills/`)
 
 | Skill | Purpose | Verification Gate |
 |---|---|---|
 | [`game-dna-web-reforger`](./.agents/skills/game-dna-web-reforger/SKILL.md) | Read an existing game (repo / video / screenshots / optional [`morluto/rea`](https://github.com/morluto/rea) evidence) → `game-dna.json` → original web-native Babylon.js game | Greybox feel check + `[F3]` report |
+| [`babylon-2d-and-25d-games`](./.agents/skills/babylon-2d-and-25d-games/SKILL.md) | Pure 2D Orthographic & HD-2D / 2.5D perspective dioramas, lit pixel-art sprites, 1-draw-call `ThinInstance` tilemaps, coyote time / jump buffer / dash | `npm run build` + resize + `[F3]` check |
 | [`babylon-9-core-and-webgpu`](./.agents/skills/babylon-9-core-and-webgpu/SKILL.md) | Modern Babylon.js 9 APIs, WebGPU init/WebGL2 fallback, Audio Engine V2, `LoadAssetContainerAsync`, `ThinInstance` GPU buffers, and `<= 4` light budgets | `tsc --noEmit` + disposal & light checks |
 | [`babylon-havok-physics`](./.agents/skills/babylon-havok-physics/SKILL.md) | Havok Physics V2 lazy WASM init, `PhysicsCharacterController` (slopes, stairs, moving platforms), `ANIMATED` doors, triggers, bitmasks, and raycast/shapeCast | `tsc --noEmit` + clean velocity/respawn check |
 | [`babylon-webgpu-shaders-vfx`](./.agents/skills/babylon-webgpu-shaders-vfx/SKILL.md) | Dual-backend GLSL `ShaderMaterial`, native WGSL `ShadersStoreWGSL` + UBOs, `NodeMaterial`, Fresnel beams, `GPUParticleSystem`, scoped `GlowLayer`, sharp GUI over blur | WebGPU + WebGL2 dual-backend check |

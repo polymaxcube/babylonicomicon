@@ -3,16 +3,21 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Babylonicomicon — Web-Native 3D Game Starter</title>
+    <title>Babylonicomicon — Web-Native 3D &amp; 2.5D Starter</title>
   </head>
   <body>
     <canvas id="renderCanvas"></canvas>
     <div id="hudOverlay">
+      <div id="modeBar">
+        <button id="modeBtn3d" class="mode-btn active" type="button">3D Havok Chamber</button>
+        <button id="modeBtn25d" class="mode-btn" type="button">2.5D HD-2D Crypt</button>
+        <button id="perfToggleBtn" class="mode-btn accent" type="button">[F3] Perf</button>
+      </div>
       <div id="crosshair"></div>
       <div id="interactPrompt" class="hidden"></div>
       <div id="controlsHint">
         Click canvas to lock mouse · <b>WASD</b> Move · <b>Shift</b> Sprint · <b>Space</b> Jump ·
-        <b>V</b> 1st/3rd View · <b>E</b> Interact · <b>R</b> Respawn · <b>F3</b> Perf Monitor
+        <b>V</b> 1st/3rd · <b>E</b> Interact · <b>R</b> Respawn · <b>F3</b> Perf
       </div>
     </div>
     <script type="module" src="/src/main.ts"></script>
