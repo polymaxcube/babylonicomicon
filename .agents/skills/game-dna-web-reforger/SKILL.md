@@ -42,19 +42,23 @@ Inspect the source input and write a concise `game-dna.json` matching [reference
    - **Atmosphere & visual readability**: Fog density, key vs. rim light contrast, silhouette scale, HUD placement.
    - **Pacing & controls**: Movement speed relative to character height, interaction prompts, combat cadence.
 
-### Input Mode C: Evidence-Backed Web / Shipped Game Analysis With REA (`morluto/rea`)
-Use **[REA (`morluto/rea`)](https://github.com/morluto/rea)** (optional companion skill `reverse-engineer-anything` + `rea-agents` MCP/CLI, MIT license) when you need **evidence-backed behavior analysis** of a shipped web game bundle, recorded web session, Electron app, or authorized built binary where full source isn't available:
+### Input Mode C: Live Web Game URL / Shipped App Analysis With REA (`morluto/rea`)
+Use **[REA (`morluto/rea`)](https://github.com/morluto/rea)** (optional companion skill `reverse-engineer-anything` + `rea-agents` MCP/CLI, MIT license) when analyzing an **authorized live web game URL**, recorded web session (HAR), Electron app, or shipped JS bundle where full source isn't available:
 1. **Check or connect REA**:
    - If the `rea` MCP server / `reverse-engineer-anything` skill is already installed on this machine, invoke REA tools directly — do not re-run setup.
-   - Otherwise, the user can install REA once from a trusted folder outside the target via `npx rea-agents setup` (or run CLI analysis directly on an authorized local JS/web bundle):
-     ```bash
-     npx -y rea-agents@latest analyze-javascript-application /absolute/path/to/app --detail complete --json > app-evidence.json
-     ```
-2. **Extract Concrete Behavioral Evidence (Not Assets)**:
-   - Focus REA queries on **game-feel math and architecture**: tick/update loop, speed/acceleration curves, jump/gravity constants, camera FOV & sway, state-machine transitions (`Idle/Patrol/Chase/Attack`), trigger zones, audio cue hooks, and HUD flow.
-   - Never ask REA to rip or redistribute copyrighted 3D models, textures, or audio files.
-3. **Record an Honest Evidence Ledger in `game-dna.json`**:
-   - Populate `evidenceSummary` strictly separating **observed behavior (with REA Evidence IDs)**, **inferences**, and **remaining unknowns** — never guess unverified behavior as fact.
+   - Otherwise, install REA once from a trusted folder outside the target via `npx rea-agents setup`.
+2. **Choose the Right Path by Web Engine Type**:
+   - **Step 1 — Map the live URL safely**: Start with REA's `inspect_web_page` and `capture_web_screenshot` (or `capture_browser_scenario` for interactive menus/HUD states) to identify the game engine, camera framing, controls, and UI layout.
+   - **If JavaScript / TypeScript engine** *(Three.js, PlayCanvas, Phaser, PixiJS, Canvas2D, Babylon.js)*:
+     - Pair runtime browser observation with `analyze_javascript_application` on an authorized local JS/build directory (or `npx -y rea-agents@latest analyze-javascript-application /absolute/path/to/app --detail complete --json > app-evidence.json`).
+     - *Host note*: REA's integrated Wakaru JS source recovery requires Linux x64; on Windows, inspect unbundled/authorized local JS or rely on live runtime capture (`capture_browser_scenario` / `inspect_web_network_capture`).
+   - **If compiled WASM engine** *(Unity WebGL, Godot Web `.wasm`/`.pck`)*:
+     - Do **not** waste time trying to decompile `.wasm` from a URL. Use `capture_web_screenshot` and `capture_browser_scenario` to observe camera FOV, movement feel, HUD layout, lighting mood, and core loop (same as Mode B), then rebuild an ultra-fast native Babylon.js + Havok version from scratch.
+3. **Extract Behavioral Mechanics Only (Clean-Room Rule)**:
+   - Focus strictly on **game-feel math & architecture**: update loop, walk/sprint/jump curves, camera FOV & sway, state transitions (`Idle/Patrol/Chase/Attack`), trigger zones, and HUD flow.
+   - **Never** copy, rip, or redistribute copyrighted 3D models, textures, audio, lore, or source code from a live website — always generate fresh original Blender 5.1 assets, code, and branding.
+4. **Record an Honest Evidence Ledger in `game-dna.json`**:
+   - Populate `evidenceSummary` strictly separating **observed behavior (with REA Evidence IDs)**, **inferences**, and **remaining unknowns** — never present unverified guesses as fact.
 
 Present a short plain-language summary of `game-dna.json` and confirm any theme/control tweaks with the user before building.
 

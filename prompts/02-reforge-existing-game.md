@@ -36,8 +36,8 @@ Drop 3–5 screenshots into `reference/` (`shot1.png`, `shot2.png`, ...), then p
 
 ---
 
-## Option D — Evidence-Backed Web / Shipped Game Analysis With REA (`morluto/rea`)
-For authorized shipped web bundles, recorded web sessions, or packaged game builds where you want exact behavioral evidence (speed curves, state machines, camera FOV, trigger loops), install the optional companion tool **[REA (`morluto/rea`)](https://github.com/morluto/rea)** once from a trusted folder outside your target:
+## Option D — Live Web Game URL / Shipped Build Analysis With REA (`morluto/rea`)
+For your own web games, open-source web games, or authorized URLs/builds where you want exact behavioral evidence (engine type, speed curves, state machines, camera FOV, trigger loops), install the optional companion tool **[REA (`morluto/rea`)](https://github.com/morluto/rea)** once from a trusted folder outside your target:
 
 ```bash
 npx rea-agents setup
@@ -45,13 +45,13 @@ npx rea-agents setup
 
 Then prompt your agent:
 > **English:**
-> Use `game-dna-web-reforger` together with REA (`morluto/rea`) to analyze the authorized web game build / capture at `<PATH_OR_CAPTURE>`.
-> 1. Gather evidence on the core update loop, movement speeds, camera FOV, trigger zones, and AI state transitions (separating observations, inferences, and unknowns inside `game-dna.json`).
-> 2. Show me the `game-dna.json` summary first so I can approve an original clean-room theme and art direction.
-> 3. Build a 60 FPS Babylon.js + WebGPU + Havok greybox vertical slice first, then generate brand-new original Blender 5.1 assets (never copy third-party art, audio, or lore).
+> Use `game-dna-web-reforger` together with REA (`morluto/rea`) to inspect the authorized web game URL or local build at `<URL_OR_PATH>`.
+> 1. Use `inspect_web_page` / `capture_web_screenshot` (and `analyze_javascript_application` if it is a JS/TS web build; or runtime visual capture if it is Unity/Godot WASM) to gather evidence on the core loop, movement feel, camera FOV, trigger zones, and AI states.
+> 2. Write `game-dna.json` separating verified observations, inferences, and unknowns, and show me the summary first so I can pick an original clean-room theme.
+> 3. Build a 60 FPS Babylon.js + WebGPU + Havok greybox vertical slice first, then generate 100% original Blender 5.1 models (never copy copyrighted art, audio, code, or story).
 
 > **Thai:**
-> ใช้สกิล `game-dna-web-reforger` ร่วมกับ REA (`morluto/rea`) วิเคราะห์พฤติกรรมเกมเว็บที่ได้รับอนุญาตที่ `<PATH_OR_CAPTURE>`
-> 1. เก็บหลักฐานการทำงานของลูปเกม, ความเร็วตัวละคร, มุมกล้อง FOV, จุด Trigger และ State ของ AI แยกชัดระหว่างข้อเท็จจริงที่พบ / ข้อสันนิษฐาน / สิ่งที่ยังไม่รู้ แล้วเขียนลง `game-dna.json`
-> 2. สรุป `game-dna.json` ให้ผมตรวจสอบและเลือกธีมใหม่ก่อนเริ่มสร้าง
-> 3. สร้างเวอร์ชัน Greybox ที่เล่นได้จริง 60 FPS ด้วย Babylon.js + WebGPU + Havok แล้วค่อยสร้างโมเดล 3D ต้นฉบับใหม่ทั้งหมดใน Blender 5.1 (ไม่ก๊อปปี้ Asset, เสียง หรือเนื้อเรื่องที่มีลิขสิทธิ์)
+> ใช้สกิล `game-dna-web-reforger` ร่วมกับ REA (`morluto/rea`) วิเคราะห์เกมเว็บที่ได้รับอนุญาตหรือไฟล์บิลด์ที่ `<URL_OR_PATH>`
+> 1. ใช้ `inspect_web_page` / `capture_web_screenshot` (และใช้ `analyze_javascript_application` หากเป็นเกม JS/TS หรือเก็บภาพ/พฤติกรรมหน้าจอหากเป็น Unity/Godot WASM) เพื่อสกัดลูปเกม, ความเร็วตัวละคร, มุมกล้อง FOV, จุด Trigger และ State ของ AI
+> 2. เขียนลง `game-dna.json` โดยแยกชัดระหว่างข้อเท็จจริงที่พบ / ข้อสันนิษฐาน / สิ่งที่ยังไม่รู้ แล้วสรุปให้ผมตรวจสอบและเลือกธีมใหม่ก่อนเริ่มสร้าง
+> 3. สร้างเวอร์ชัน Greybox ที่เล่นได้จริง 60 FPS ด้วย Babylon.js + WebGPU + Havok แล้วค่อยสร้างโมเดล 3D ต้นฉบับใหม่ทั้งหมดใน Blender 5.1 (ไม่ก๊อปปี้โค้ด, Asset, เสียง หรือเนื้อเรื่องที่มีลิขสิทธิ์)
