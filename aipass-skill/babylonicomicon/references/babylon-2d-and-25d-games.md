@@ -41,7 +41,31 @@ export function syncOrthoCamera(camera: Camera, engine: AbstractEngine, halfHeig
 
 ---
 
-## 3. 1-Draw-Call Tilemaps & Multi-Layer 2.5D Parallax
+## 3. Designing & Processing Pro Character Sprite Sheets (Zero Jitter, Zero Halo)
+
+Never slice raw AI-generated or hand-drawn sprite sheets directly into a uniform grid without alignment QA — uneven margins cause feet to bounce/float, streaming hair shifts the horizontal center, and compressed chroma backgrounds leave green halos. Follow this pro HD-2D pipeline:
+
+1. **Dark-Environment Value Separation**:
+   - Design character costumes to contrast sharply against the background luminance (e.g., bright off-white blouse + vivid crimson accent + white socks against dark blue-slate gothic crypts) with **3.5-heads-tall HD-2D proportions** (*Octopath Traveler* / *Momodora* / *Deedlit* style) and clear negative space between arms, torso, and legs.
+2. **Uniform 4×4 State Layout (16 Frames, All Facing Right)**:
+   - **Row 0**: Idle (4 subtle breathing/hair-sway frames).
+   - **Row 1**: Run Cycle (4 side-view contact/passing stride frames).
+   - **Row 2**: Jump & Fall (Rise → Apex → Fall A → Fall B / Land Prep).
+   - **Row 3**: Special States (Dash Startup → Full Horizontal Dash → Land Impact Squash → Victory).
+   - Generate on a flat solid chroma-key color absent from the character palette (e.g. `#00FF00` with zero green on the character, zero shadows, zero grid lines, zero text).
+3. **Automated Extraction, Despill & Ground-Baseline Locking (`scripts/process-spritesheet.py`)**:
+   - **Chroma-Key + Film-Grade Green Despill**: Clamp `G = min(G, max(R, B))` on all edge/boundary pixels within 2 px of transparency and zero RGB on fully transparent pixels so mip/bilinear filtering never leaks green fringes.
+   - **Connected-Components Extraction**: Extract each character island via connected components rather than blind `W/4` cropping so wide dash poses or streaming ponytails never clip across cell borders.
+   - **Uniform Scale (`<= 1.0`)**: Apply ONE shared scale across all 16 poses so head size never shrinks/balloons between Idle, Crouch, and Dash.
+   - **Torso-Band Horizontal Centering**: Align each frame horizontally by the median X of its torso band (`25%–68%` height) instead of the full bounding box — prevents streaming hair or capes from pushing the character sideways during runs and dashes.
+   - **Strict Ground-Baseline Locking**: Pin the lowest opaque foot pixel of every grounded pose to the exact same `cellH - padBottom` pixel row, then mount the sprite plane under a **bottom-center `TransformNode` pivot** at the feet so squash-and-stretch and breathing anchor firmly to the floor (paired with a soft ground contact shadow disc beneath the feet).
+4. **UV-Safe Animation (`SpriteSheetAnimator`)**:
+   - Use `Texture.CLAMP_ADDRESSMODE`, `noMipmap = true`, and a `0.75`-texel UV inset inside each cell so neighboring frames never bleed at fractional DPI scales.
+   - For dash afterimage ghosts, `texture.clone()` (shares GPU memory) and lock the ghost's `uOffset/vOffset` to the exact frame captured at spawn time.
+
+---
+
+## 4. 1-Draw-Call Tilemaps & Multi-Layer 2.5D Parallax
 
 - **Never spawn 500 individual `CreateBox` or `CreatePlane` meshes** for ground/wall tiles — batch identical tiles into **1 `ThinInstance` buffer** (`thinInstanceSetBuffer("matrix", ...)`), or merge static diorama chunks per material (`Mesh.MergeMeshes`) and freeze static matrices (`mesh.freezeWorldMatrix()`).
 - **3-Depth-Layer 2.5D Diorama Composition**:
@@ -51,7 +75,7 @@ export function syncOrthoCamera(camera: Camera, engine: AbstractEngine, halfHeig
 
 ---
 
-## 4. Tight 2D / 2.5D Platformer Feel (Mandatory Game-Feel Rules)
+## 5. Tight 2D / 2.5D Platformer Feel (Mandatory Game-Feel Rules)
 
 Raw rigid-body physics feels floaty and frustrating in 2D/2.5D platformers. Whether you use a custom swept AABB solver on `X/Y` or Z-locked Havok (`velocity.z = 0`, position `z = 0`), always implement these 5 feel mechanics:
 1. **Coyote Time (`0.10–0.13 s`)**: Allow jumping briefly after walking off a ledge.
@@ -62,14 +86,14 @@ Raw rigid-body physics feels floaty and frustrating in 2D/2.5D platformers. Whet
 
 ---
 
-## 5. WebGPU Lighting & VFX Budget for 2.5D Dioramas
+## 6. WebGPU Lighting & VFX Budget for 2.5D Dioramas
 
 - Strictly enforce **`maxLightsOnMesh <= 4`** (e.g., 1 cool moonlight `HemisphericLight`, 1 directional key light casting static baked shadows, plus up to 2 pooled dynamic torch/lantern `PointLight`s following the player/nearest sconces).
 - Represent distant background torches, glowing runes, lava, and portals with **emissive PBR materials + `GlowLayer` (fixed `mainTextureFixedSize: 512`, tightly scoped via `addIncludedOnlyMesh`)** and **additive `GPUParticleSystem` embers** instead of extra scene lights.
 
 ---
 
-## 6. Verification Gate
+## 7. Verification Gate
 
 1. Run `npm run build` (`tsc --noEmit && vite build`) with zero errors.
 2. Resize the browser window (desktop 16:9 + narrow portrait) and confirm zero sprite stretching and clean visibility of the player lane.

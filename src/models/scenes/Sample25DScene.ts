@@ -19,9 +19,11 @@ import {
   Scene,
   StandardMaterial,
   Texture,
+  TransformNode,
   Vector3,
 } from "@babylonjs/core";
 import levelData from "@/data/maps/sample25dLevel.json";
+import { SpriteSheetAnimator } from "@/models/2d/SpriteSheetAnimator";
 
 interface BoxPlatform {
   x: number;
@@ -63,68 +65,47 @@ interface ShardRuntime {
 interface GhostTrail {
   mesh: Mesh;
   mat: StandardMaterial;
+  tex: Texture;
   life: number;
 }
 
+type HeroAnimClip =
+  | "idle"
+  | "run"
+  | "jumpRise"
+  | "jumpApex"
+  | "fall"
+  | "dashStart"
+  | "dashBurst"
+  | "land"
+  | "victory";
+
+const SCHOOLGIRL_CLIPS = {
+  idle: { frames: [[0, 0], [1, 0], [2, 0], [3, 0]], fps: 4.5, loop: true },
+  run: { frames: [[0, 1], [1, 1], [2, 1], [3, 1]], fps: 10.5, loop: true },
+  jumpRise: { frames: [[0, 2]], fps: 1, loop: false },
+  jumpApex: { frames: [[1, 2]], fps: 1, loop: false },
+  fall: { frames: [[2, 2], [3, 2]], fps: 6.5, loop: true },
+  dashStart: { frames: [[0, 3]], fps: 1, loop: false },
+  dashBurst: { frames: [[1, 3]], fps: 1, loop: false },
+  land: { frames: [[2, 3]], fps: 1, loop: false },
+  victory: { frames: [[3, 3]], fps: 1, loop: false },
+} as const;
+
 /**
- * Draws a crisp procedural pixel-art Grimoire Mage frame onto a DynamicTexture
- * (NEAREST_SAMPLINGMODE, alpha-tested so it receives real 3D torchlight & fog!).
+ * Soft radial ground-contact shadow texture to anchor the 2D sprite onto 3D platforms.
  */
-function createMageSpriteTexture(scene: Scene, pose: "idle" | "runA" | "runB" | "jump"): DynamicTexture {
-  const tex = new DynamicTexture(`mage_${pose}`, { width: 24, height: 28 }, scene, false, Texture.NEAREST_SAMPLINGMODE);
+function createContactShadowTexture(scene: Scene): DynamicTexture {
+  const tex = new DynamicTexture("heroContactShadowTex", 64, scene, false);
   tex.hasAlpha = true;
   const ctx = tex.getContext();
-  ctx.clearRect(0, 0, 24, 28);
-
-  const px = (x: number, y: number, w: number, h: number, color: string) => {
-    ctx.fillStyle = color;
-    ctx.fillRect(x, y, w, h);
-  };
-
-  const bob = pose === "runA" ? -1 : pose === "jump" ? -2 : 0;
-
-  // Hooded obsidian cloak silhouette + edge highlights
-  px(8, 2 + bob, 8, 2, "#1c202c");
-  px(6, 4 + bob, 12, 6, "#141824");
-  px(7, 4 + bob, 10, 1, "#39445e"); // rim catchlight
-  // Shadowed face cavity + glowing crimson eyes
-  px(9, 6 + bob, 7, 4, "#07080d");
-  px(12, 7 + bob, 2, 2, "#ff4b3e");
-  px(15, 7 + bob, 1, 2, "#ff997a");
-
-  // Cloak mantle & torso with crimson Babylonicomicon seal
-  px(5, 10 + bob, 14, 11, "#181d2b");
-  px(6, 10 + bob, 12, 2, "#323b52");
-  px(9, 13 + bob, 5, 5, "#8f211c");
-  px(10, 14 + bob, 3, 3, "#e04d3e");
-  px(11, 15 + bob, 1, 1, "#ffd28a");
-
-  // Flowing crimson scarf tail
-  const scarfShift = pose === "runA" || pose === "jump" ? -2 : 0;
-  px(3 + scarfShift, 11 + bob, 3, 2, "#c63228");
-  px(2 + scarfShift, 13 + bob, 3, 2, "#8f1e18");
-
-  // Animated legs/boots
-  if (pose === "runA") {
-    px(7, 21, 3, 5, "#0f131d");
-    px(14, 20, 4, 4, "#242c3e");
-  } else if (pose === "runB") {
-    px(6, 20, 4, 4, "#242c3e");
-    px(13, 21, 3, 5, "#0f131d");
-  } else if (pose === "jump") {
-    px(7, 19, 3, 4, "#242c3e");
-    px(13, 20, 4, 4, "#242c3e");
-  } else {
-    px(8, 21, 3, 5, "#111520");
-    px(13, 21, 3, 5, "#111520");
-  }
-
-  // Arcane emerald-tipped staff held forward
-  px(19, 5 + bob, 2, 18, "#5c4632");
-  px(18, 3 + bob, 4, 4, "#2ad192");
-  px(19, 4 + bob, 2, 2, "#b5ffe2");
-
-  // Keep invertY = true (default for DynamicTexture) so canvas Y=0 maps to the TOP of the sprite plane
+  ctx.clearRect(0, 0, 64, 64);
+  const grad = ctx.createRadialGradient(32, 32, 4, 32, 32, 30);
+  grad.addColorStop(0, "rgba(4, 6, 12, 0.72)");
+  grad.addColorStop(0.55, "rgba(4, 6, 12, 0.34)");
+  grad.addColorStop(1, "rgba(4, 6, 12, 0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
   tex.update(true);
   return tex;
 }
@@ -447,28 +428,66 @@ export async function createSample25DScene(
   embers.blendMode = ParticleSystem.BLENDMODE_ADD;
   embers.start();
 
-  // --- Lit Pixel-Art Grimoire Mage Hero (HD-2D Sprite Plane receiving real 3D lights) ---
-  const heroTextures = {
-    idle: createMageSpriteTexture(scene, "idle"),
-    runA: createMageSpriteTexture(scene, "runA"),
-    runB: createMageSpriteTexture(scene, "runB"),
-    jump: createMageSpriteTexture(scene, "jump"),
-  };
-  const heroMat = new StandardMaterial("heroSpriteMat", scene);
-  heroMat.diffuseTexture = heroTextures.idle;
+  // --- Lit HD-2D Anime Schoolgirl Heroine (4x4 Baseline-Locked Spritesheet receiving real 3D lights) ---
+  const heroSheetTex = new Texture(
+    "./textures/schoolgirl_spritesheet.png",
+    scene,
+    true, // noMipmap: keeps crisp anime outlines & collar stripes sharp at any zoom
+    true, // invertY: Babylon standard (row 0 = top of PNG)
+    Texture.BILINEAR_SAMPLINGMODE
+  );
+  heroSheetTex.hasAlpha = true;
+  heroSheetTex.anisotropicFilteringLevel = 4;
+
+  const animator = new SpriteSheetAnimator<HeroAnimClip>(
+    heroSheetTex,
+    4,
+    4,
+    SCHOOLGIRL_CLIPS,
+    "idle",
+    1024,
+    1024
+  );
+
+  const heroMat = new StandardMaterial("schoolgirlSpriteMat", scene);
+  heroMat.diffuseTexture = heroSheetTex;
   heroMat.useAlphaFromDiffuseTexture = true;
   heroMat.transparencyMode = Material.MATERIAL_ALPHATEST;
-  heroMat.alphaCutOff = 0.4;
-  heroMat.emissiveColor = new Color3(0.12, 0.14, 0.18);
-  heroMat.specularColor = new Color3(0.12, 0.12, 0.14);
+  heroMat.alphaCutOff = 0.42;
+  heroMat.emissiveColor = new Color3(0.24, 0.24, 0.29);
+  heroMat.specularColor = new Color3(0.06, 0.06, 0.08);
   heroMat.backFaceCulling = false;
   heroMat.maxSimultaneousLights = 4;
 
   const heroHalfW = 0.42;
-  const heroHalfH = 0.82;
-  const heroMesh = MeshBuilder.CreatePlane("grimoireMageHero", { width: 1.48, height: 1.72 }, scene);
+  const heroHalfH = 0.88;
+  // Square 1:1 plane matching the 256x256 uniform grid cells (zero aspect distortion)
+  const heroPlaneSize = 2.26;
+  // Bottom-center pivot locked strictly at shoe contact point (PAD_BOTTOM = 10px / 256px)
+  const footAnchorOffsetY = heroPlaneSize * (0.5 - 10 / 256);
+  const heroPivot = new TransformNode("schoolgirlHeroPivot", scene);
+  const heroMesh = MeshBuilder.CreatePlane(
+    "schoolgirlHeroSprite",
+    { width: heroPlaneSize, height: heroPlaneSize },
+    scene
+  );
+  heroMesh.parent = heroPivot;
+  heroMesh.position.set(0, footAnchorOffsetY, 0);
   heroMesh.material = heroMat;
-  heroMesh.position.set(levelData.spawn.x, levelData.spawn.y, 0);
+
+  // Soft 3D ground contact shadow disc beneath the heroine's feet (HD-2D grounding)
+  const contactShadowTex = createContactShadowTexture(scene);
+  const contactShadowMat = new StandardMaterial("heroContactShadowMat", scene);
+  contactShadowMat.diffuseTexture = contactShadowTex;
+  contactShadowMat.useAlphaFromDiffuseTexture = true;
+  contactShadowMat.disableLighting = true;
+  contactShadowMat.emissiveColor = new Color3(0, 0, 0);
+  contactShadowMat.backFaceCulling = false;
+  contactShadowMat.zOffset = -1;
+  const heroShadow = MeshBuilder.CreateDisc("heroContactShadow", { radius: 0.56, tessellation: 20 }, scene);
+  heroShadow.rotation.x = Math.PI * 0.5;
+  heroShadow.material = contactShadowMat;
+  heroShadow.isPickable = false;
 
   // Player state (tight 2D/2.5D platformer physics)
   let px = levelData.spawn.x;
@@ -482,6 +501,8 @@ export async function createSample25DScene(
   let airJumpsLeft = 1;
   let dashTimer = 0;
   let dashCooldown = 0;
+  let landTimer = 0;
+  let squashStretch = 0;
   let shakeAmp = 0;
   let animTime = 0;
   let collectedCount = 0;
@@ -512,8 +533,11 @@ export async function createSample25DScene(
     airJumpsLeft = 1;
     dashTimer = 0;
     dashCooldown = 0;
+    landTimer = 0;
+    squashStretch = 0;
     cleared = false;
     collectedCount = 0;
+    animator.play("idle", true);
     for (const s of shards) {
       s.collected = false;
       s.mesh.setEnabled(true);
@@ -526,18 +550,33 @@ export async function createSample25DScene(
   };
 
   const spawnDashGhost = () => {
-    const gm = MeshBuilder.CreatePlane("dashGhost", { width: 1.48, height: 1.72 }, scene);
-    gm.position.set(px, py, -0.05);
+    const gm = MeshBuilder.CreatePlane(
+      "dashGhost",
+      { width: heroPlaneSize, height: heroPlaneSize },
+      scene
+    );
+    const footY = py - heroHalfH + 0.11;
+    // Place dash afterimage slightly BEHIND the heroine (+Z away from camera at Z=-14.8)
+    gm.position.set(px, footY + footAnchorOffsetY, 0.08);
     gm.scaling.x = facing;
+
+    // Clone shares the underlying GPU texture buffer while freezing this frame's exact UV cell
+    const ghostTex = heroSheetTex.clone();
+    const uv = animator.getCurrentUvFrame();
+    ghostTex.uScale = uv.uScale;
+    ghostTex.vScale = uv.vScale;
+    ghostTex.uOffset = uv.uOffset;
+    ghostTex.vOffset = uv.vOffset;
+
     const gmat = new StandardMaterial("dashGhostMat", scene);
-    gmat.diffuseTexture = heroMat.diffuseTexture;
+    gmat.diffuseTexture = ghostTex;
     gmat.useAlphaFromDiffuseTexture = true;
-    gmat.emissiveColor = new Color3(0.28, 0.95, 0.72);
+    gmat.emissiveColor = new Color3(0.32, 0.96, 0.78);
     gmat.disableLighting = true;
     gmat.alpha = 0.52;
     gmat.backFaceCulling = false;
     gm.material = gmat;
-    ghosts.push({ mesh: gm, mat: gmat, life: 0.22 });
+    ghosts.push({ mesh: gm, mat: gmat, tex: ghostTex, life: 0.22 });
   };
 
   const triggerJump = () => {
@@ -642,10 +681,14 @@ export async function createSample25DScene(
         grounded = false;
         coyoteTimer = 0;
         jumpBufferTimer = 0;
+        landTimer = 0;
+        squashStretch = 0.08;
       } else if (airJumpsLeft > 0) {
         vy = 10.4;
         airJumpsLeft--;
         jumpBufferTimer = 0;
+        landTimer = 0;
+        squashStretch = 0.09;
         spawnDashGhost();
       }
     }
@@ -679,6 +722,10 @@ export async function createSample25DScene(
       if (Math.abs(dy) < minDy) {
         if (dy >= 0 && vy <= (p.vy ?? 0) + 0.5) {
           py = p.y + minDy;
+          if (!wasGrounded && vy < -4.5) {
+            landTimer = 0.11;
+            squashStretch = -0.08;
+          }
           if (!wasGrounded && vy < -10) shakeAmp = Math.max(shakeAmp, 0.07);
           vy = 0;
           grounded = true;
@@ -761,15 +808,53 @@ export async function createSample25DScene(
       );
     }
 
-    // 6. Animate hero sprite + squash-and-stretch + dash ghosts
-    heroMesh.position.set(px, py, 0);
-    heroMesh.scaling.x = facing;
-    if (!grounded) {
-      heroMat.diffuseTexture = heroTextures.jump;
-    } else if (Math.abs(vx) > 0.6) {
-      heroMat.diffuseTexture = Math.floor(animTime * 9) % 2 === 0 ? heroTextures.runA : heroTextures.runB;
+    // 6. Animate schoolgirl spritesheet + ground-anchored pivot + contact shadow + dash ghosts
+    if (landTimer > 0) landTimer = Math.max(0, landTimer - dt);
+    squashStretch *= Math.exp(-14 * dt);
+
+    let nextClip: HeroAnimClip = "idle";
+    if (dashTimer > 0) {
+      nextClip = dashTimer > 0.11 ? "dashStart" : "dashBurst";
+    } else if (!grounded) {
+      if (vy > 2.8) nextClip = "jumpRise";
+      else if (vy >= -2.4) nextClip = "jumpApex";
+      else nextClip = "fall";
+    } else if (cleared && Math.abs(vx) < 0.6) {
+      nextClip = "victory";
+    } else if (landTimer > 0 && Math.abs(vx) < 2.2) {
+      nextClip = "land";
+    } else if (Math.abs(vx) > 0.55) {
+      nextClip = "run";
+    }
+    animator.play(nextClip);
+    animator.update(dt);
+
+    const footY = py - heroHalfH + 0.11;
+    const idleBreath = nextClip === "idle" ? Math.sin(animTime * 3.1) * 0.012 : 0;
+    const syScale = 1 + squashStretch + idleBreath;
+    const sxScale = 1 - squashStretch * 0.65 - idleBreath * 0.4;
+    heroPivot.position.set(px, footY, 0);
+    heroPivot.scaling.set(facing * sxScale, syScale, 1);
+
+    // Project soft contact shadow onto the highest platform directly below the heroine
+    let shadowGroundY = -Infinity;
+    for (const p of allPlatforms) {
+      if (Math.abs(px - p.x) <= p.w * 0.5 + 0.15) {
+        const surfY = p.y + p.h * 0.5 + 0.135;
+        if (surfY <= footY + 0.2 && surfY > shadowGroundY) {
+          shadowGroundY = surfY;
+        }
+      }
+    }
+    if (shadowGroundY > -Infinity) {
+      const hAbove = Math.max(0, footY - shadowGroundY);
+      const sScale = Math.max(0.32, 1 - hAbove * 0.13);
+      heroShadow.setEnabled(true);
+      heroShadow.position.set(px, shadowGroundY, 0);
+      heroShadow.scaling.set(sScale * 1.15, sScale * 0.55, 1);
+      contactShadowMat.alpha = Math.max(0.16, 0.85 - hAbove * 0.14);
     } else {
-      heroMat.diffuseTexture = heroTextures.idle;
+      heroShadow.setEnabled(false);
     }
 
     for (let i = ghosts.length - 1; i >= 0; i--) {
@@ -778,6 +863,7 @@ export async function createSample25DScene(
       if (g.life <= 0) {
         g.mesh.dispose();
         g.mat.dispose();
+        g.tex.dispose();
         ghosts.splice(i, 1);
       } else {
         g.mat.alpha = (g.life / 0.22) * 0.48;
@@ -829,13 +915,12 @@ export async function createSample25DScene(
     for (const g of ghosts) {
       g.mesh.dispose();
       g.mat.dispose();
+      g.tex.dispose();
     }
     embers.dispose();
     particleTex.dispose();
-    heroTextures.idle.dispose();
-    heroTextures.runA.dispose();
-    heroTextures.runB.dispose();
-    heroTextures.jump.dispose();
+    heroSheetTex.dispose();
+    contactShadowTex.dispose();
     glow.dispose();
   });
 
