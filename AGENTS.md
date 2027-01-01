@@ -29,14 +29,15 @@ Always-on engineering invariants for AI agents building browser-first 3D games w
 
 ## 4. Clean-Room Rule When Reading Existing Games
 
-When using `.agents/skills/game-dna-web-reforger/SKILL.md` to study an existing game repo, video, or screenshots:
-- Extract **mechanics, game feel, camera math, AI state machines, and level topology** into `game-dna.json`.
+When using `.agents/skills/game-dna-web-reforger/SKILL.md` to study an existing game repo, video, screenshots, or authorized web/packaged behavior (optionally paired with **[REA (`morluto/rea`)](https://github.com/morluto/rea)**):
+- Only examine software you own or are authorized to analyze.
+- Extract **mechanics, game feel, camera math, AI state machines, and level topology** into `game-dna.json` (separating verified observations from inferences and unknowns).
 - **Never copy copyrighted 3D meshes, textures, audio, branding, or lore.** Generate original procedural Blender assets and original web-native branding.
 
 ## 5. On-Demand Skills (`.agents/skills/`)
 
 Load the matching skill before starting specialized work:
-- `game-dna-web-reforger` — Read an existing game (repo / video / screenshots) and forge an original web-native Babylon.js game.
+- `game-dna-web-reforger` — Read an existing game (repo / video / screenshots / optional `morluto/rea` evidence) and forge an original web-native Babylon.js game.
 - `babylon-project-bootstrap` — Vite, Babylon 9, WebGPU/WebGL2, Havok WASM, scene lifecycle, tree-shaking.
 - `babylon-scene-and-maps` — JSON maps, Havok colliders, inner-wall decals, sliding gates, `[E]` interactables, Vite dev studios.
 - `babylon-character-controller` — Havok capsule movement, 1st/3rd camera toggle (`V`), pointer lock, mobile touch, weapon bone fit.

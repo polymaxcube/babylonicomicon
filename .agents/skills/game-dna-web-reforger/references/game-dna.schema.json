@@ -11,7 +11,7 @@
       "properties": {
         "title": { "type": "string" },
         "genre": { "type": "string" },
-        "sourceType": { "enum": ["unity-repo", "godot-repo", "web-repo", "video", "screenshots", "spec"] },
+        "sourceType": { "enum": ["unity-repo", "godot-repo", "web-repo", "rea-web-evidence", "video", "screenshots", "spec"] },
         "originalTheme": { "type": "string", "description": "Fresh clean-room visual identity and setting." }
       }
     },
@@ -82,6 +82,16 @@
         "maxDrawCalls": { "type": "integer" },
         "maxHeroGlbMb": { "type": "number" },
         "mobileTouchSupport": { "type": "boolean" }
+      }
+    },
+    "evidenceSummary": {
+      "type": "object",
+      "description": "Optional evidence ledger when using morluto/rea (reverse-engineer-anything) to inspect shipped web/app behavior.",
+      "properties": {
+        "tool": { "type": "string", "example": "morluto/rea (rea-agents)" },
+        "observations": { "type": "array", "items": { "type": "string" } },
+        "inferences": { "type": "array", "items": { "type": "string" } },
+        "unknowns": { "type": "array", "items": { "type": "string" } }
       }
     }
   }

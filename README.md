@@ -24,8 +24,8 @@
 
 Most "AI game starter prompts" create ugly grey cubes, blow up WebGPU with 12+ lights, ship 300 MB unoptimized `.glb` files, or let AI blindly guess performance fixes. **Babylonicomicon** distills real production Babylon.js + Blender engineering into modular skills, scripts, and hard browser guardrails:
 
-1. **Game DNA Reader → Web-Native Reforger (`game-dna-web-reforger`)**  
-   Feed AI an existing game folder (Unity, Godot, Three.js, PlayCanvas, Roblox), a gameplay `.mp4` clip, or screenshots. AI extracts a clean `game-dna.json` blueprint (camera, speeds, physics, AI states, room topology) and builds an **original, clean-room, browser-first Babylon.js game** — never a bloated desktop export or stolen assets.
+1. **Game DNA Reader → Web-Native Reforger (`game-dna-web-reforger`) + Optional [REA (`morluto/rea`)](https://github.com/morluto/rea) Integration**  
+   Feed AI an existing game folder (Unity, Godot, Three.js, PlayCanvas, Roblox), a gameplay `.mp4` clip, screenshots, or **evidence-backed web/app behavior via [REA (`morluto/rea`)](https://github.com/morluto/rea)**. AI extracts a clean `game-dna.json` blueprint (camera, speeds, physics, AI states, room topology) and builds an **original, clean-room, browser-first Babylon.js game** — never a bloated desktop export or stolen assets.
 2. **Built-in `[F3]` AI Telemetry HUD (`RuntimePerfHud.ts`)**  
    Stop asking AI to *"make it faster"* blindly. Press **`F3`** in-game (0% overhead when closed!) to inspect real-time FPS, 3× HiDPI spike sparkline, CPU subsystem breakdown, real per-mesh light count (`maxLightsOnMesh / 4`), and click **`EXPORT JSON`** (or `Shift+F3` during Pointer Lock) to hand hard telemetry straight to your AI agent.
 3. **Lossless-Geometry GLB Compression (`scripts/optimize-glb.mjs`)**  
@@ -71,6 +71,13 @@ Point AI at an existing game folder OR drop a short clip/screenshots into `refer
   > *"Use `game-dna-web-reforger` to read `C:\Games\MyOldProject`. Extract its Game DNA into `game-dna.json`, confirm the checklist with me, then build a 60 FPS web-native Babylon.js version with a fresh original theme."*
 - **From a gameplay video or screenshots (no source code):**
   > *"Watch `reference/clip.mp4`. Extract its camera feel, gameplay loop, lighting mood, and HUD into `game-dna.json`, then build an original web-native Babylon.js greybox first before generating original Blender 5.1 models."*
+- **Deep Web / Shipped-Game Behavior Analysis (Companion: [REA / `morluto/rea`](https://github.com/morluto/rea)):**  
+  Want your agent to inspect how an authorized shipped web game, JS bundle, or recorded session actually works under the hood (exact speed curves, state machines, camera math, trigger logic) before reimagining it in Babylon.js? Pair `game-dna-web-reforger` with **[REA (`morluto/rea`)](https://github.com/morluto/rea)** *(MIT License)*:
+  ```bash
+  npx rea-agents setup
+  ```
+  Then ask your agent: *"Use `game-dna-web-reforger` with REA to extract observed mechanics into `game-dna.json`, propose a fresh original theme, and build a 60 FPS Babylon.js + Havok version."*  
+  *(Only analyze software you own or are authorized to examine; always generate original models, audio, and branding.)*
 
 ---
 
@@ -78,7 +85,7 @@ Point AI at an existing game folder OR drop a short clip/screenshots into `refer
 
 | Skill | Purpose | Verification Gate |
 |---|---|---|
-| [`game-dna-web-reforger`](./.agents/skills/game-dna-web-reforger/SKILL.md) | Read an existing game (repo / video / screenshots) → `game-dna.json` → original web-native Babylon.js game | Greybox feel check + `[F3]` report |
+| [`game-dna-web-reforger`](./.agents/skills/game-dna-web-reforger/SKILL.md) | Read an existing game (repo / video / screenshots / optional [`morluto/rea`](https://github.com/morluto/rea) evidence) → `game-dna.json` → original web-native Babylon.js game | Greybox feel check + `[F3]` report |
 | [`babylon-project-bootstrap`](./.agents/skills/babylon-project-bootstrap/SKILL.md) | Vite + Babylon 9 + WebGPU/WebGL2 + Havok WASM + `GameBoard` + tree-shaking | `npm run build` |
 | [`babylon-scene-and-maps`](./.agents/skills/babylon-scene-and-maps/SKILL.md) | JSON maps, Havok colliders, inner-wall decals, sliding gates, `[E]` interactables, dev studio saves | Colliders + `<= 4` lights check |
 | [`babylon-character-controller`](./.agents/skills/babylon-character-controller/SKILL.md) | Havok capsule movement, 1st/3rd camera toggle (`V`), pointer lock, mobile touch, bone-fitted weapons | Movement + `R` clean reset check |

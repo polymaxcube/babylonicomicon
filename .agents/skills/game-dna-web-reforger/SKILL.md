@@ -2,20 +2,21 @@
 name: game-dna-web-reforger
 description: >-
   Read an existing game (Unity, Godot, Three.js, PlayCanvas, Roblox, Phaser repo,
-  OR gameplay video / screenshots), extract its structured Game DNA (mechanics,
-  camera feel, physics, AI states, map flow), and forge an original, web-native
-  60 FPS Babylon.js + WebGPU + Havok browser game. Use whenever porting a desktop
-  game to the web or building a new web game inspired by a reference game.
+  gameplay video / screenshots, OR evidence-backed web/shipped-game behavior via
+  morluto/rea), extract its structured Game DNA (mechanics, camera feel, physics,
+  AI states, map flow), and forge an original, web-native 60 FPS Babylon.js +
+  WebGPU + Havok browser game.
 ---
 
 # Game DNA Web-Reforger (Existing Game -> Web-Native Babylon.js)
 
-Use this workflow whenever the user points you at an **existing game folder**, **gameplay video**, or **screenshots** and wants a fast, browser-first 3D game in Babylon.js + Havok + WebGPU.
+Use this workflow whenever the user points you at an **existing game folder**, **gameplay video**, **screenshots**, or an **authorized shipped web/packaged game artifact** (analyzed with **[REA / `morluto/rea`](https://github.com/morluto/rea)**) and wants a fast, browser-first 3D game in Babylon.js + Havok + WebGPU.
 
-## Clean-Room & Originality Rule (Mandatory)
+## Clean-Room & Responsible-Use Rule (Mandatory)
 
+- **Authorized & Lawful Use Only**: Only analyze games/software you own, are explicitly authorized to examine, or are studying for lawful research, education, and interoperability (aligned with `morluto/rea`'s responsible-use policy).
 - **Extract mechanics, feel, pacing, architecture, camera math, and spatial layout ONLY.**
-- **NEVER** copy or redistribute copyrighted 3D models, textures, audio, lore, brand names, or proprietary assets from third-party games.
+- **NEVER** copy or redistribute copyrighted 3D models, textures, audio, lore, brand names, or proprietary source/assets from third-party games.
 - When porting the user's *own* project (Unity/Godot/etc.), still adapt assets and lighting strictly to web budgets rather than blindly dumping desktop geometry or shaders.
 
 ---
@@ -24,7 +25,8 @@ Use this workflow whenever the user points you at an **existing game folder**, *
 
 Inspect the source input and write a concise `game-dna.json` matching [references/game-dna.schema.json](./references/game-dna.schema.json).
 
-### Input Mode A: Existing Codebase (Unity / Godot / Three.js / PlayCanvas / Roblox)
+### Input Mode A: Complete Source Codebase (Unity / Godot / Three.js / PlayCanvas / Roblox)
+*(Skip REA for ordinary complete source repositories — use standard repo search & file reading.)*
 1. Identify the core player controller, camera rig, level/scene loader, enemy AI scripts, and win/lose/respawn flow.
 2. Measure concrete feel numbers: walk/sprint speed (m/s), jump height/gravity, camera FOV & shoulder/top-down offset, attack cooldowns, aggro radii, and room dimensions.
 3. Map desktop subsystems to web-native Babylon.js equivalents:
@@ -39,6 +41,20 @@ Inspect the source input and write a concise `game-dna.json` matching [reference
    - **Core loop**: Objective, hazard/threat type, resource/score loop, failure & restart behavior.
    - **Atmosphere & visual readability**: Fog density, key vs. rim light contrast, silhouette scale, HUD placement.
    - **Pacing & controls**: Movement speed relative to character height, interaction prompts, combat cadence.
+
+### Input Mode C: Evidence-Backed Web / Shipped Game Analysis With REA (`morluto/rea`)
+Use **[REA (`morluto/rea`)](https://github.com/morluto/rea)** (optional companion skill `reverse-engineer-anything` + `rea-agents` MCP/CLI, MIT license) when you need **evidence-backed behavior analysis** of a shipped web game bundle, recorded web session, Electron app, or authorized built binary where full source isn't available:
+1. **Check or connect REA**:
+   - If the `rea` MCP server / `reverse-engineer-anything` skill is already installed on this machine, invoke REA tools directly — do not re-run setup.
+   - Otherwise, the user can install REA once from a trusted folder outside the target via `npx rea-agents setup` (or run CLI analysis directly on an authorized local JS/web bundle):
+     ```bash
+     npx -y rea-agents@latest analyze-javascript-application /absolute/path/to/app --detail complete --json > app-evidence.json
+     ```
+2. **Extract Concrete Behavioral Evidence (Not Assets)**:
+   - Focus REA queries on **game-feel math and architecture**: tick/update loop, speed/acceleration curves, jump/gravity constants, camera FOV & sway, state-machine transitions (`Idle/Patrol/Chase/Attack`), trigger zones, audio cue hooks, and HUD flow.
+   - Never ask REA to rip or redistribute copyrighted 3D models, textures, or audio files.
+3. **Record an Honest Evidence Ledger in `game-dna.json`**:
+   - Populate `evidenceSummary` strictly separating **observed behavior (with REA Evidence IDs)**, **inferences**, and **remaining unknowns** — never guess unverified behavior as fact.
 
 Present a short plain-language summary of `game-dna.json` and confirm any theme/control tweaks with the user before building.
 
