@@ -30,7 +30,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "glb:optimize": "node scripts/optimize-glb.mjs",
-    "glb:validate": "node scripts/validate-glb.mjs"
+    "glb:validate": "node scripts/validate-glb.mjs",
+    "aipass:build": "node scripts/build-aipass-zip.mjs"
   },
   "dependencies": {
     "@babylonjs/core": "^9.1.0",

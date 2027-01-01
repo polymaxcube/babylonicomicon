@@ -56,6 +56,9 @@ npm run dev
 npx skills add polymaxcube/babylonicomicon
 ```
 
+**Option C — Upload All-in-One `.zip` Skill for AiPASS / Claude / ChatGPT Custom Skills:**  
+Download [`aipass-skill/babylonicomicon-aipass-skill.zip`](./aipass-skill/README.md) ([1-click download](https://github.com/polymaxcube/babylonicomicon/releases/download/v0.2.0/babylonicomicon-aipass-skill.zip)) and upload it directly without unzipping.
+
 Open `http://localhost:5173` in Chrome/Edge:
 - Click the canvas to lock mouse · **`WASD`** move · **`Shift`** sprint · **`Space`** jump · **`V`** toggle 1st/3rd person · **`E`** pick up keycard & unlock gate · **`R`** clean respawn.
 - Press **`F3`** (or open `http://localhost:5173/?perf=1`) to launch the **Runtime Performance Monitor** and test **`EXPORT JSON`**.
@@ -140,6 +143,7 @@ babylonicomicon/
 ├── AGENTS.md                        # Always-on web-native 3D engineering rules
 ├── llms.txt                         # Machine-readable AI index (llmstxt.org standard)
 ├── .agents/skills/                  # 13 modular AI skills (Antigravity / Codex / Claude / Cursor)
+├── aipass-skill/                    # Dedicated folder for AiPASS single-skill .zip bundle + guide
 ├── docs/                            # GitHub Pages documentation site + OpenGraph preview
 ├── prompts/                         # Copy-paste prompt cookbooks (EN + TH)
 ├── scripts/
