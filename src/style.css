@@ -83,17 +83,18 @@ body,
 #interactPrompt {
   position: fixed;
   left: 50%;
-  bottom: 92px;
+  bottom: 54px;
   transform: translateX(-50%);
-  padding: 8px 16px;
+  padding: 6px 14px;
   border-radius: 8px;
   background: rgba(9, 13, 20, 0.86);
   border: 1px solid rgba(114, 241, 184, 0.55);
   color: #e6fff4;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.02em;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
 }
 
 #interactPrompt.hidden {

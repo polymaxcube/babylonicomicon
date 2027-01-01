@@ -124,7 +124,8 @@ function createMageSpriteTexture(scene: Scene, pose: "idle" | "runA" | "runB" | 
   px(18, 3 + bob, 4, 4, "#2ad192");
   px(19, 4 + bob, 2, 2, "#b5ffe2");
 
-  tex.update(false);
+  // Keep invertY = true (default for DynamicTexture) so canvas Y=0 maps to the TOP of the sprite plane
+  tex.update(true);
   return tex;
 }
 
@@ -137,7 +138,7 @@ function createSoftParticleTexture(scene: Scene): DynamicTexture {
   grad.addColorStop(1, "rgba(255,120,60,0)");
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 32, 32);
-  tex.update(false);
+  tex.update(true);
   return tex;
 }
 

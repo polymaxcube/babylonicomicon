@@ -44,5 +44,8 @@ import "@babylonjs/core/Rendering/outlineRenderer.js";
 import "@babylonjs/core/Rendering/prePassRendererSceneComponent.js";
 import "@babylonjs/core/Rendering/subSurfaceSceneComponent.js";
 import "@babylonjs/core/Loading/loadingScreen.js";
+import "@babylonjs/core/Buffers/buffer.js";
+import "@babylonjs/core/Buffers/buffer.align.js";
 import "@babylonjs/core/Audio/audioSceneComponent.js";
+import "@babylonjs/core/Physics/joinedPhysicsEngineComponent.js";
 import "@babylonjs/core/Physics/v2/physicsEngineComponent.js";

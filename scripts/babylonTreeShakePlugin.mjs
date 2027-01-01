@@ -15,20 +15,26 @@ function buildBabylonCoreSymbolMap(rootDir) {
   const symbolMap = new Map();
   const visited = new Set();
 
-  function scanFile(absPath) {
+  function scanFile(absPath, publicRelOverride = null) {
     const norm = path.resolve(absPath);
     if (visited.has(norm) || !fs.existsSync(norm)) return;
     visited.add(norm);
     const src = fs.readFileSync(norm, "utf8");
-    const rel = path.relative(coreRoot, norm).replace(/\\/g, "/");
+    const rel = publicRelOverride ?? path.relative(coreRoot, norm).replace(/\\/g, "/");
     const dir = path.dirname(norm);
 
     for (const m of src.matchAll(/export\s+\*\s+from\s+["']([^"']+)["']/g)) {
-      scanFile(path.resolve(dir, m[1]));
+      const childAbs = path.resolve(dir, m[1]);
+      // Babylon.js 9.x+ pairs `<mod>.js` (side-effect wrapper calling Register*() / importing
+      // shaders) with `<mod>.pure.js` (side-effect-free core). Always resolve `.pure.js` exports
+      // to their enclosing `.js` wrapper so tree-shaking never strips required side effects!
+      const isPureChild = childAbs.endsWith(".pure.js") || childAbs.endsWith(".types.js");
+      scanFile(childAbs, isPureChild ? rel : publicRelOverride);
     }
     for (const m of src.matchAll(/export\s+\{([^}]+)\}\s+from\s+["']([^"']+)["']/g)) {
       const target = path.resolve(dir, m[2]);
-      const targetRel = path.relative(coreRoot, target).replace(/\\/g, "/");
+      const isPureTarget = target.endsWith(".pure.js") || target.endsWith(".types.js");
+      const targetRel = isPureTarget ? rel : (publicRelOverride ?? path.relative(coreRoot, target).replace(/\\/g, "/"));
       for (const part of m[1].split(",")) {
         const p = part.trim();
         if (!p) continue;
@@ -36,7 +42,7 @@ function buildBabylonCoreSymbolMap(rootDir) {
         const expName = asMatch ? asMatch[2] : p;
         if (!symbolMap.has(expName)) symbolMap.set(expName, `@babylonjs/core/${targetRel}`);
       }
-      scanFile(target);
+      scanFile(target, isPureTarget ? rel : publicRelOverride);
     }
     for (const m of src.matchAll(/export\s+(?:async\s+)?(?:class|function|const|let|var)\s+(\w+)/g)) {
       if (!symbolMap.has(m[1])) symbolMap.set(m[1], `@babylonjs/core/${rel}`);
