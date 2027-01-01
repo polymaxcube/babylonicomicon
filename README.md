@@ -146,7 +146,46 @@ babylonicomicon/
 
 ## Built With Babylonicomicon (Showcase)
 
-Built a browser 3D game using Babylonicomicon? Share your playable link in **[GitHub Discussions](https://github.com/polymaxcube/babylonicomicon/discussions)** to get featured here!
+### Featured Production Game — [CrowbarHunt (`crowbarhunt.online`)](https://crowbarhunt.online)
+
+<p>
+  <a href="https://crowbarhunt.online"><img src="https://img.shields.io/badge/▶_Play_Live_in_Browser-crowbarhunt.online-2ea043?style=for-the-badge" alt="Play CrowbarHunt Live" /></a>
+  <a href="https://github.com/polymaxcube/babylonicomicon"><img src="https://img.shields.io/badge/Built%20with-Babylonicomicon-b8332a?style=for-the-badge" alt="Built with Babylonicomicon" /></a>
+</p>
+
+> The real-world multiplayer 3D WebGPU survival & PvP browser game whose production patterns, Blender 5.1 pipelines, and `[F3]` Perf Monitor became the **Babylonicomicon** grimoire. Zero download — click any image to play live, and press **`F3`** in-game to inspect the live AI telemetry HUD!
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <strong>AAA 3D Menu (<code>babylon-aaa-3d-menu</code>)</strong><br/>
+      <a href="https://crowbarhunt.online"><img src="./assets/showcase/crowbarhunt-menu.jpg" alt="CrowbarHunt 3D Menu" width="100%" /></a>
+    </td>
+    <td align="center" width="50%">
+      <strong>Story Lab (<code>babylon-scene-and-maps</code> + <code>blender-*</code>)</strong><br/>
+      <a href="https://crowbarhunt.online"><img src="./assets/showcase/crowbarhunt-lab.jpg" alt="CrowbarHunt 3D Lab" width="100%" /></a>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <strong>60 FPS WebGPU PvP Arena (<code>babylon-perf-and-glb-opt</code>)</strong><br/>
+      <a href="https://crowbarhunt.online"><img src="./assets/showcase/crowbarhunt-pvp.jpg" alt="CrowbarHunt PvP Arena" width="100%" /></a>
+    </td>
+    <td align="center" width="50%">
+      <strong>Live <code>[F3]</code> Perf Monitor (<code>RuntimePerfHud.ts</code>)</strong><br/>
+      <a href="https://crowbarhunt.online"><img src="./assets/showcase/crowbarhunt-f3-perf.jpg" alt="CrowbarHunt F3 Perf Monitor" height="250" /></a>
+    </td>
+  </tr>
+</table>
+
+- **Tech proven live:** Babylon.js 9 · WebGPU (**60 FPS · 4.3 ms CPU · 112 draw calls · `2/4` lights/mesh**) · Havok Physics · Blender 5.1 procedural characters & props · Colyseus multiplayer
+- **Real optimization wins:** Assets shrunk **563 MB → 184 MB (-67%)** with zero triangles lost using `scripts/optimize-glb.mjs`; first-load boot JS shrunk **875 KB → 486 KB (89.9 KB Brotli)** via `scripts/babylonTreeShakePlugin.mjs`.
+
+---
+
+### Want Your Game Featured Here?
+
+Built a browser 3D game using Babylonicomicon? Share your playable link + screenshot in **[GitHub Discussions](https://github.com/polymaxcube/babylonicomicon/discussions)**!
 
 You can also add this badge to your game's `README.md`:
 
