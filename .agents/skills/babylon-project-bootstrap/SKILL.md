@@ -12,7 +12,7 @@ description: >-
 - **Required packages**: `@babylonjs/core`, `@babylonjs/gui`, `@babylonjs/loaders`, `@babylonjs/materials`, `@babylonjs/havok`.
 - **Havok WASM in Vite dev**: Always exclude `@babylonjs/havok` in `vite.config.ts` (`optimizeDeps: { exclude: ["@babylonjs/havok", "@babylonjs/core"] }`) and include `assetsInclude: ["**/*.wasm", "**/*.glb"]` with `build.target: "esnext"` so the Havok `.wasm` binary loads cleanly without extra WASM wrapper plugins.
 - **glTF/GLB side-effect loader**: Import `"@babylonjs/loaders/glTF"` once in `src/main.ts`, otherwise `.glb` loading fails silently or throws unsupported-plugin errors.
-- **Tree-shaking**: Keep `scripts/babylonTreeShakePlugin.mjs` enabled in `vite.config.ts` so clean barrel imports (`import { Scene, Vector3 } from "@babylonjs/core"`) automatically rewrite to leaf imports at build time without bloating the bundle.
+- **Tree-shaking & Mandatory Side-Effect Registration**: Keep `scripts/babylonTreeShakePlugin.mjs` enabled in `vite.config.ts` so clean barrel imports (`import { Scene, Vector3 } from "@babylonjs/core"`) automatically rewrite to leaf imports at build time, **AND ALWAYS import `"@/core/babylonSideEffects"` at the top of `src/main.ts`**. Without those explicit side-effect imports (`WebGPU/Extensions`, `thinInstanceMesh`, `effectLayerSceneComponent`, `particleSystemComponent`, `physicsEngineComponent`, `spriteSceneComponent`), tree-shaken production builds will fail at runtime with missing prototype methods like `createDynamicTexture` or `thinInstanceSetBuffer`.
 
 ## 2. WebGPU With Automatic WebGL2 Fallback
 Always attempt `WebGPUEngine` first and fall back seamlessly to WebGL2 `Engine`:
