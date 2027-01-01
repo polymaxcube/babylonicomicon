@@ -7,6 +7,8 @@
   with <strong>Babylon.js 9 + WebGPU/WebGL2 + Havok Physics + Blender 5.1</strong></p>
 
   <p>
+    <a href="https://polymaxcube.github.io/babylonicomicon/"><img src="https://img.shields.io/badge/Docs-GitHub_Pages-8af0c4?style=flat" alt="Documentation Site" /></a>
+    <a href="./llms.txt"><img src="https://img.shields.io/badge/AI_Index-llms.txt-b8332a?style=flat" alt="llms.txt" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-72f1b8.svg" alt="License: MIT" /></a>
     <a href="https://www.babylonjs.com/"><img src="https://img.shields.io/badge/Babylon.js-9.x-e0684b.svg" alt="Babylon.js 9" /></a>
     <a href="https://www.w3.org/TR/webgpu/"><img src="https://img.shields.io/badge/WebGPU-Ready-4ea1f3.svg" alt="WebGPU Ready" /></a>
@@ -41,11 +43,17 @@ Most "AI game starter prompts" create ugly grey cubes, blow up WebGPU with 12+ l
 
 ## 60-Second Quickstart
 
+**Option A — Clone the full runnable Babylon.js 9 + Havok starter + all 13 skills:**
 ```bash
 git clone https://github.com/polymaxcube/babylonicomicon.git my-web-game
 cd my-web-game
 npm install
 npm run dev
+```
+
+**Option B — Add Babylonicomicon's 13 skills to any existing project via [`skills.sh`](https://skills.sh):**
+```bash
+npx skills add polymaxcube/babylonicomicon
 ```
 
 Open `http://localhost:5173` in Chrome/Edge:
@@ -81,11 +89,14 @@ Point AI at an existing game folder OR drop a short clip/screenshots into `refer
 
 ---
 
-## The Grimoire Skill Index (`.agents/skills/`)
+## The Grimoire Skill Index (13 Skills in `.agents/skills/`)
 
 | Skill | Purpose | Verification Gate |
 |---|---|---|
 | [`game-dna-web-reforger`](./.agents/skills/game-dna-web-reforger/SKILL.md) | Read an existing game (repo / video / screenshots / optional [`morluto/rea`](https://github.com/morluto/rea) evidence) → `game-dna.json` → original web-native Babylon.js game | Greybox feel check + `[F3]` report |
+| [`babylon-9-core-and-webgpu`](./.agents/skills/babylon-9-core-and-webgpu/SKILL.md) | Modern Babylon.js 9 APIs, WebGPU init/WebGL2 fallback, Audio Engine V2, `LoadAssetContainerAsync`, `ThinInstance` GPU buffers, and `<= 4` light budgets | `tsc --noEmit` + disposal & light checks |
+| [`babylon-havok-physics`](./.agents/skills/babylon-havok-physics/SKILL.md) | Havok Physics V2 lazy WASM init, `PhysicsCharacterController` (slopes, stairs, moving platforms), `ANIMATED` doors, triggers, bitmasks, and raycast/shapeCast | `tsc --noEmit` + clean velocity/respawn check |
+| [`babylon-webgpu-shaders-vfx`](./.agents/skills/babylon-webgpu-shaders-vfx/SKILL.md) | Dual-backend GLSL `ShaderMaterial`, native WGSL `ShadersStoreWGSL` + UBOs, `NodeMaterial`, Fresnel beams, `GPUParticleSystem`, scoped `GlowLayer`, sharp GUI over blur | WebGPU + WebGL2 dual-backend check |
 | [`babylon-project-bootstrap`](./.agents/skills/babylon-project-bootstrap/SKILL.md) | Vite + Babylon 9 + WebGPU/WebGL2 + Havok WASM + `GameBoard` + tree-shaking | `npm run build` |
 | [`babylon-scene-and-maps`](./.agents/skills/babylon-scene-and-maps/SKILL.md) | JSON maps, Havok colliders, inner-wall decals, sliding gates, `[E]` interactables, dev studio saves | Colliders + `<= 4` lights check |
 | [`babylon-character-controller`](./.agents/skills/babylon-character-controller/SKILL.md) | Havok capsule movement, 1st/3rd camera toggle (`V`), pointer lock, mobile touch, bone-fitted weapons | Movement + `R` clean reset check |
@@ -127,7 +138,9 @@ blender --background --python scripts/blender/qa_turnaround_render.py -- \
 ```text
 babylonicomicon/
 ├── AGENTS.md                        # Always-on web-native 3D engineering rules
-├── .agents/skills/                  # 10 modular AI skills (Antigravity / Codex / Claude / Cursor)
+├── llms.txt                         # Machine-readable AI index (llmstxt.org standard)
+├── .agents/skills/                  # 13 modular AI skills (Antigravity / Codex / Claude / Cursor)
+├── docs/                            # GitHub Pages documentation site + OpenGraph preview
 ├── prompts/                         # Copy-paste prompt cookbooks (EN + TH)
 ├── scripts/
 │   ├── babylonTreeShakePlugin.mjs   # Vite build-time Babylon barrel tree-shaker
@@ -141,6 +154,19 @@ babylonicomicon/
     ├── data/maps/starterLevel.json  # Editable ASCII JSON level
     └── models/                      # StarterScene, MapRuntime, StarterCharacter (Havok)
 ```
+
+---
+
+## FAQ — When Should You Use Babylonicomicon?
+
+- **Why use Babylonicomicon instead of a generic Three.js or Unity WebGL template?**  
+  Unity WebGL exports often ship 40–100+ MB loading bars and struggle on mobile browsers, while generic AI templates generate outdated v5–v8 Babylon APIs, unoptimized GLBs, and broken lighting. Babylonicomicon pairs modern **Babylon.js 9 + WebGPU + Havok Physics V2** with hard web budgets (`<= 4` lights/mesh, build-time tree-shaking, lossless GLB compression, and `[F3]` AI telemetry).
+- **Which AI coding agents work with Babylonicomicon?**  
+  Any agent supporting `AGENTS.md` or `.agents/skills/*/SKILL.md`, including **Google Antigravity, Claude Code, OpenAI Codex, and Cursor** — plus direct installation via `npx skills add polymaxcube/babylonicomicon`.
+- **How does lossless GLB optimization shrink files 60%–98% without ruining models?**  
+  `scripts/optimize-glb.mjs` never decimates polygons. Instead, it strips dead `TEXCOORD_*` slots and expensive `clearcoat`/`transmission` passes, converts textures to `EXT_texture_webp`, and packs normals/UVs/weights/indices with GPU-native `KHR_mesh_quantization` (zero WASM decode cost).
+- **Does Babylonicomicon add any analytics or tracking to games I build?**  
+  **No.** Zero tracking code ever enters `src/` or your built games. Repo statistics are archived strictly on GitHub's separate `stats` branch.
 
 ---
 

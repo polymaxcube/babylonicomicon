@@ -36,8 +36,11 @@ When using `.agents/skills/game-dna-web-reforger/SKILL.md` to study an existing 
 
 ## 5. On-Demand Skills (`.agents/skills/`)
 
-Load the matching skill before starting specialized work:
+Load the matching skill before starting specialized work (13 skills included):
 - `game-dna-web-reforger` — Read an existing game (repo / video / screenshots / optional `morluto/rea` evidence) and forge an original web-native Babylon.js game.
+- `babylon-9-core-and-webgpu` — Modern Babylon.js 9 APIs, WebGPU fallback, Audio Engine V2, `LoadAssetContainerAsync`, `ThinInstance` GPU buffers, and lighting budgets.
+- `babylon-havok-physics` — Havok Physics V2 lazy WASM init, `PhysicsCharacterController`, `ANIMATED` doors/platforms, triggers, bitmask layers, and raycast/shapeCast queries.
+- `babylon-webgpu-shaders-vfx` — Dual-backend GLSL `ShaderMaterial`, native WGSL `ShadersStoreWGSL` + UBOs, `NodeMaterial`, Fresnel beams, `GPUParticleSystem`, scoped `GlowLayer`, and sharp GUI over `BlurPostProcess`.
 - `babylon-project-bootstrap` — Vite, Babylon 9, WebGPU/WebGL2, Havok WASM, scene lifecycle, tree-shaking.
 - `babylon-scene-and-maps` — JSON maps, Havok colliders, inner-wall decals, sliding gates, `[E]` interactables, Vite dev studios.
 - `babylon-character-controller` — Havok capsule movement, 1st/3rd camera toggle (`V`), pointer lock, mobile touch, weapon bone fit.

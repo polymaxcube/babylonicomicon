@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://polymaxcube.github.io/babylonicomicon/sitemap.xml
+# AI Agent Index: https://polymaxcube.github.io/babylonicomicon/llms.txt

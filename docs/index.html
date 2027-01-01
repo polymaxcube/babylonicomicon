@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Babylonicomicon — Open-Source AI Grimoire for Web-Native 3D Games (Babylon.js 9 + WebGPU + Blender 5.1)</title>
+    <meta
+      name="description"
+      content="Open-source MIT AI skill pack and starter kit for building 60 FPS Web-Native 3D browser games with Babylon.js 9, WebGPU, Havok Physics V2, and Blender 5.1. Includes 13 agent skills, Game DNA Reforger, [F3] AI Perf HUD, and lossless GLB optimization."
+    />
+    <meta
+      name="keywords"
+      content="Babylon.js 9, WebGPU, Havok Physics, Blender 5.1, AI coding agents, agent skills, 3D browser game, GLB optimizer, game development, Antigravity, Claude Code, Cursor, Codex"
+    />
+    <link rel="canonical" href="https://polymaxcube.github.io/babylonicomicon/" />
+    <link rel="alternate" type="text/plain" href="./llms.txt" title="Babylonicomicon LLMs Index" />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://polymaxcube.github.io/babylonicomicon/" />
+    <meta property="og:title" content="Babylonicomicon — Open-Source AI Grimoire for Web-Native 3D Games" />
+    <meta
+      property="og:description"
+      content="13 modular AI agent skills + runnable Babylon.js 9 WebGPU/Havok starter + [F3] AI Perf HUD + lossless GLB optimizer + Blender 5.1 QA pipelines."
+    />
+    <meta property="og:image" content="https://polymaxcube.github.io/babylonicomicon/og-card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Babylonicomicon — AI Grimoire for Web-Native 3D Games" />
+    <meta
+      name="twitter:description"
+      content="Build 60 FPS WebGPU 3D browser games with AI agents: 13 Babylon.js 9 + Havok V2 + Blender 5.1 skills, [F3] AI Perf Monitor, and lossless GLB compression."
+    />
+    <meta name="twitter:image" content="https://polymaxcube.github.io/babylonicomicon/og-card.jpg" />
+
+    <!-- Structured Data for Search & AI Engines -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "Babylonicomicon",
+        "version": "0.2.0",
+        "description": "Open-source AI Grimoire of 13 modular agent skills, a runnable Babylon.js 9 + WebGPU + Havok Physics V2 starter, a zero-overhead [F3] AI Performance Monitor (EXPORT JSON), a lossless-geometry GLB optimizer, and headless Blender 5.1 visual QA tooling.",
+        "url": "https://polymaxcube.github.io/babylonicomicon/",
+        "codeRepository": "https://github.com/polymaxcube/babylonicomicon",
+        "license": "https://opensource.org/licenses/MIT",
+        "programmingLanguage": ["TypeScript", "JavaScript", "Python", "GLSL", "WGSL"],
+        "runtimePlatform": "WebGPU / WebGL2 Browser",
+        "author": {
+          "@type": "Person",
+          "name": "Samiti",
+          "url": "https://github.com/polymaxcube"
+        },
+        "keywords": "Babylon.js 9, WebGPU, Havok Physics, Blender 5.1, AI agents, agent skills, 3D web game, GLB optimization"
+      }
+    </script>
+
+    <style>
+      :root {
+        --bg: #0a0c12;
+        --bg-panel: #11151f;
+        --bg-card: #151a26;
+        --border: rgba(224, 210, 185, 0.14);
+        --border-hot: rgba(214, 72, 58, 0.55);
+        --text: #e6ecf5;
+        --muted: #98a9be;
+        --bone: #eee3ce;
+        --crimson: #e04d3e;
+        --mint: #72f1b8;
+        --gold: #f5c542;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background:
+          radial-gradient(900px 520px at 18% 8%, rgba(196, 46, 36, 0.18), transparent 65%),
+          radial-gradient(800px 500px at 85% 22%, rgba(114, 241, 184, 0.08), transparent 65%),
+          var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        line-height: 1.6;
+      }
+
+      a {
+        color: var(--mint);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+
+      .container {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        backdrop-filter: blur(12px);
+        background: rgba(10, 12, 18, 0.84);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .nav-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 62px;
+        gap: 16px;
+      }
+
+      .brand {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--bone);
+        letter-spacing: 0.02em;
+      }
+
+      .nav-links {
+        display: flex;
+        gap: 20px;
+        font-size: 14px;
+        font-weight: 600;
+        align-items: center;
+      }
+      .nav-links a {
+        color: var(--muted);
+      }
+      .nav-links a:hover {
+        color: var(--bone);
+        text-decoration: none;
+      }
+
+      .hero {
+        padding: 64px 0 48px;
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 44px;
+        align-items: center;
+      }
+
+      @media (max-width: 860px) {
+        .hero {
+          grid-template-columns: 1fr;
+          text-align: center;
+          padding-top: 36px;
+        }
+        .hero-actions,
+        .hero-meta {
+          justify-content: center;
+        }
+      }
+
+      .pill {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        background: rgba(224, 77, 62, 0.16);
+        border: 1px solid var(--border-hot);
+        color: #ffafa6;
+        margin-bottom: 16px;
+      }
+
+      h1 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(38px, 5vw, 56px);
+        line-height: 1.08;
+        margin: 0 0 16px;
+        color: var(--bone);
+      }
+
+      .lead {
+        font-size: 18px;
+        color: #c2d0e0;
+        margin: 0 0 26px;
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 24px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 14px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: transform 140ms ease, background 140ms ease;
+      }
+      .btn:hover {
+        transform: translateY(-1px);
+        text-decoration: none;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #d63c2f, #9e2018);
+        color: #fff8f0;
+        border-color: rgba(255, 174, 158, 0.38);
+        box-shadow: 0 8px 26px rgba(214, 60, 47, 0.34);
+      }
+
+      .btn-secondary {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--bone);
+        border-color: var(--border);
+      }
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.11);
+      }
+
+      .btn-mint {
+        background: rgba(46, 160, 67, 0.22);
+        color: var(--mint);
+        border-color: rgba(114, 241, 184, 0.45);
+      }
+
+      .cmd-box {
+        background: #080a0f;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-family: Consolas, "Cascadia Mono", monospace;
+        font-size: 13px;
+        color: var(--mint);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+        text-align: left;
+      }
+
+      .cmd-box code {
+        overflow-x: auto;
+        white-space: nowrap;
+      }
+
+      .copy-btn {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--border);
+        color: var(--bone);
+        border-radius: 6px;
+        padding: 5px 10px;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .copy-btn:hover {
+        background: rgba(114, 241, 184, 0.18);
+        border-color: rgba(114, 241, 184, 0.5);
+      }
+
+      .hero-art {
+        display: flex;
+        justify-content: center;
+      }
+
+      .hero-art img {
+        max-width: 340px;
+        width: 100%;
+        height: auto;
+        filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.72));
+      }
+
+      section {
+        padding: 46px 0;
+        border-top: 1px solid var(--border);
+      }
+
+      h2 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 28px;
+        color: var(--bone);
+        margin: 0 0 10px;
+      }
+
+      .section-sub {
+        color: var(--muted);
+        margin: 0 0 26px;
+      }
+
+      .grid-3 {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+        gap: 18px;
+      }
+
+      .card {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+      }
+
+      .card h3 {
+        margin: 0 0 8px;
+        font-size: 17px;
+        color: var(--bone);
+      }
+
+      .card p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      .skill-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+        gap: 14px;
+      }
+
+      .skill-card {
+        background: var(--bg-panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .skill-card:hover {
+        border-color: rgba(114, 241, 184, 0.42);
+      }
+
+      .skill-tag {
+        font-family: Consolas, monospace;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--mint);
+      }
+
+      .skill-desc {
+        font-size: 13.5px;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      .showcase-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 18px;
+        margin-top: 20px;
+      }
+
+      .shot {
+        background: var(--bg-panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .shot img {
+        width: 100%;
+        height: 230px;
+        object-fit: cover;
+        display: block;
+        background: #080a0f;
+      }
+
+      .shot.contain img {
+        object-fit: contain;
+        padding: 10px;
+      }
+
+      .shot-caption {
+        padding: 12px 14px;
+        font-size: 13px;
+        color: var(--bone);
+        border-top: 1px solid var(--border);
+      }
+
+      .faq-item {
+        background: var(--bg-panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px 18px;
+        margin-bottom: 12px;
+      }
+      .faq-item h3 {
+        margin: 0 0 6px;
+        font-size: 16px;
+        color: var(--bone);
+      }
+      .faq-item p {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      footer {
+        padding: 36px 0 48px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 13.5px;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="container nav-inner">
+        <span class="brand">Babylonicomicon</span>
+        <div class="nav-links">
+          <a href="#skills">13 Skills</a>
+          <a href="#showcase">Showcase</a>
+          <a href="#faq">FAQ</a>
+          <a href="./llms.txt">llms.txt</a>
+          <a href="https://github.com/polymaxcube/babylonicomicon">GitHub ↗</a>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container">
+      <section class="hero" style="border-top: none">
+        <div>
+          <span class="pill">MIT Open-Source · v0.2.0 · 13 Agent Skills</span>
+          <h1>The AI Grimoire for Web-Native 3D Games</h1>
+          <p class="lead">
+            Build 60 FPS browser 3D games with <strong>Babylon.js 9, WebGPU, Havok Physics V2, and Blender 5.1</strong>
+            using any AI coding agent (Antigravity, Claude Code, Codex, Cursor) — from scratch or by extracting the
+            <em>Game DNA</em> of an existing game.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://github.com/polymaxcube/babylonicomicon">
+              View on GitHub
+            </a>
+            <a class="btn btn-mint" href="https://crowbarhunt.online">
+              ▶ Play Live Demo (CrowbarHunt)
+            </a>
+            <a class="btn btn-secondary" href="./llms.txt">
+              AI Index (llms.txt)
+            </a>
+          </div>
+
+          <div class="cmd-box">
+            <code id="cmd-skills">npx skills add polymaxcube/babylonicomicon</code>
+            <button class="copy-btn" data-copy="cmd-skills">COPY</button>
+          </div>
+          <div class="cmd-box">
+            <code id="cmd-clone">git clone https://github.com/polymaxcube/babylonicomicon.git my-game && cd my-game && npm install && npm run dev</code>
+            <button class="copy-btn" data-copy="cmd-clone">COPY</button>
+          </div>
+        </div>
+
+        <div class="hero-art">
+          <img
+            src="./assets/babylonicomicon-cover.png"
+            alt="Babylonicomicon open-source AI Grimoire cover art"
+            width="340"
+            height="419"
+          />
+        </div>
+      </section>
+
+      <section>
+        <h2>Why Babylonicomicon?</h2>
+        <p class="section-sub">
+          Battle-tested browser 3D engineering distilled from shipping a live WebGPU multiplayer game — not generic prompt fluff.
+        </p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>Game DNA Web-Reforger + REA</h3>
+            <p>
+              Point AI at an existing repo (Unity/Godot/Three.js), gameplay video, screenshots, or optional
+              <a href="https://github.com/morluto/rea">morluto/rea</a> evidence to extract <code>game-dna.json</code>
+              and forge an original 60 FPS browser game.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Built-in [F3] AI Telemetry HUD</h3>
+            <p>
+              Zero-overhead runtime profiler with 3× HiDPI spike sparkline, real WebGPU <code>maxLightsOnMesh / 4</code>
+              checker, and 1-click <code>EXPORT JSON</code> (<code>Shift+F3</code>) built specifically to feed AI agents.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Lossless GLB Compression</h3>
+            <p>
+              <code>scripts/optimize-glb.mjs</code> cuts GLB sizes <strong>60%–98%</strong> with <strong>0 triangles lost</strong>
+              via GPU-native <code>KHR_mesh_quantization</code>, <code>EXT_texture_webp</code>, and dead UV/extension stripping.
+            </p>
+          </div>
+          <div class="card">
+            <h3>True Babylon.js 9 Mastery</h3>
+            <p>
+              Modern WebGPU fallback, Audio Engine V2, Havok V2 <code>PhysicsCharacterController</code>, native WGSL UBO shaders,
+              and <code>babylonTreeShakePlugin.mjs</code> — zero legacy v5–v8 traps.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Blender 5.1 + Visual QA Gates</h3>
+            <p>
+              Procedural props, organic stylized characters, 3-tier ribbon anime hair, real simulated 3D cloth garments, and
+              quadruped rigging with mandatory headless EEVEE 4-angle inspection.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Universal Multi-Agent Format</h3>
+            <p>
+              Lean <code>AGENTS.md</code> rules + progressive-disclosure <code>.agents/skills/*/SKILL.md</code> manuals ready for
+              Antigravity, Claude Code, Codex, and Cursor under the MIT License.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="skills">
+        <h2>The 13 Grimoire Skills</h2>
+        <p class="section-sub">
+          On-demand manuals loaded automatically by your AI agent only when needed — zero context bloat.
+        </p>
+        <div class="skill-grid">
+          <a class="skill-card" href="https://github.com/polymaxcube/babylonicomicon/blob/main/.agents/skills/game-dna-web-reforger/SKILL.md">
+            <span class="skill-tag">game-dna-web-reforger</span>
+            <p class="skill-desc">Read existing games (repo / video / screenshots / morluto/rea) → game-dna.json → clean-room 60 FPS Babylon.js game.</p>
+          </a>
+          <a class="skill-card" href="https://github.com/polymaxcube/babylonicomicon/blob/main/.agents/skills/babylon-9-core-and-webgpu/SKILL.md">
+            <span class="skill-tag">babylon-9-core-and-webgpu</span>
+            <p class="skill-desc">Babylon.js 9 APIs, WebGPU/WebGL2 init, Audio Engine V2, LoadAssetContainerAsync, ThinInstance GPU buffers, ≤4 light budgets.</p>
+          </a>
+          <a class="skill-card" href="https://github.com/polymaxcube/babylonicomicon/blob/main/.agents/skills/babylon-havok-physics/SKILL.md">
+            <span class="skill-tag">babylon-havok-physics</span>
+            <p class="skill-desc">Havok V2 lazy WASM init, PhysicsCharacterController (slopes/stairs/platforms), ANIMATED gates, triggers, bitmasks, raycasts.</p>
+          </a>
+          <a class="skill-card" href="https://github.com/polymaxcube/babylonicomicon/blob/main/.agents/skills/babylon-webgpu-shaders-vfx/SKILL.md">
+            <span class="skill-tag">babylon-webgpu-shaders-vfx</span>
+            <p class="skill-desc">Dual-backend GLSL ShaderMaterial, native WGSL ShadersStoreWGSL + UBOs, Fresnel beams, GPUParticleSystem, scoped GlowLayer.</p>
+          </a>
+          <a class="skill-card" href="https://github.com/polymaxcube/babylonicomicon/blob/main/.agents/skills/babylon-project-bootstrap/SKILL.md">
+            <span class="skill-tag">babylon-project-bootstrap</span>
+            <p class="skill-desc">Vite + TypeScript + Babylon 9 + Havok WASM setup, GameBoard scene lifecycle, safe AssetContainer disposal, tree-shaking.</p>
+          </a>
+          <a class="skill-card" href="https://github.com/polymaxcube/babylonicomicon/blob/main/.agents/skills/babylon-scene-and-maps/SKILL.md">
+            <span class="skill-tag">babylon-scene-and-maps</span>
+            <p class="skill-desc">JSON/ASCII maps, Havok static colliders, inner-wall decal math, sliding gates, unified [E] interactables, Vite dev studios.</p>
+          </a>
+          <a class="skill-card" href="https://github.com/polymaxcube/babylonicomicon/blob/main/.agents/skills/babylon-character-controller/SKILL.md">
+            <span class="skill-tag">babylon-character-controller</span>
+            <p class="skill-desc">Havok capsule movement, 1st/3rd camera toggle (V), Pointer Lock, mobile touch controls, applyWeaponFit, clean respawn resets.</p>
+          </a>
+          <a class="skill-card" href="https://github.com/polymaxcube/babylonicomicon/blob/main/.agents/skills/babylon-aaa-3d-menu/SKILL.md">
+            <span class="skill-tag">babylon-aaa-3d-menu</span>
+            <p class="skill-desc">45–50mm portrait FOV framing, asymmetric 3-column UI layout, 3/4 hero stance + cursor lookAt, rim lighting, safe thumbnails.</p>
+          </a>
+          <a class="skill-card" href="https://github.com/polymaxcube/babylonicomicon/blob/main/.agents/skills/babylon-perf-and-glb-opt/SKILL.md">
+            <span class="skill-tag">babylon-perf-and-glb-opt</span>
+            <p class="skill-desc">[F3] RuntimePerfHud telemetry loop, lossless WebP + KHR_mesh_quantization GLB compression, 3-tier skeletal animation LOD.</p>
+          </a>
+          <a class="skill-card" href="https://github.com/polymaxcube/babylonicomicon/blob/main/.agents/skills/blender-procedural-props/SKILL.md">
+            <span class="skill-tag">blender-procedural-props</span>
+            <p class="skill-desc">Headless Blender 5.1 bpy/bmesh prop authoring, +Z coordinate mapping, PBR materials, glTF rotationQuaternion rule, EEVEE QA.</p>
+          </a>
+          <a class="skill-card" href="https://github.com/polymaxcube/babylonicomicon/blob/main/.agents/skills/blender-stylized-characters/SKILL.md">
+            <span class="skill-tag">blender-stylized-characters</span>
+            <p class="skill-desc">Organic lofts, gap-free ball-and-socket deltoid joints, 3-tier crescent ribbon anime hair, fBm/grime PBR, 4-panel QA gate.</p>
+          </a>
+          <a class="skill-card" href="https://github.com/polymaxcube/babylonicomicon/blob/main/.agents/skills/blender-cloth-garments/SKILL.md">
+            <span class="skill-tag">blender-cloth-garments</span>
+            <p class="skill-desc">Real draped 3D cloth simulation, single-walled proxy colliders, Solidify hems, pre-solidify trim sampling, weight transfer.</p>
+          </a>
+          <a class="skill-card" href="https://github.com/polymaxcube/babylonicomicon/blob/main/.agents/skills/blender-npc-rigging/SKILL.md">
+            <span class="skill-tag">blender-npc-rigging</span>
+            <p class="skill-desc">Welding UV-split AI GLBs, geodesic tail rigging & anti-bleed weight sanitization, anti-moonwalk gait math, GLB validation.</p>
+          </a>
+        </div>
+      </section>
+
+      <section id="showcase">
+        <h2>Proven in Production — CrowbarHunt</h2>
+        <p class="section-sub">
+          Zero-download multiplayer 3D WebGPU survival &amp; PvP game running at <strong>60 FPS (4.3 ms CPU · 112 draw calls · 2/4 lights)</strong>
+          with assets compressed <strong>563 MB → 184 MB (-67%)</strong> at zero triangle loss. Press <code>F3</code> in-game to inspect live telemetry.
+        </p>
+        <p>
+          <a class="btn btn-mint" href="https://crowbarhunt.online">▶ Play crowbarhunt.online Live in Browser</a>
+        </p>
+        <div class="showcase-grid">
+          <a class="shot" href="https://crowbarhunt.online">
+            <img src="./assets/showcase/crowbarhunt-menu.jpg" alt="CrowbarHunt AAA 3D Menu" loading="lazy" />
+            <div class="shot-caption">AAA 3D Menu (<code>babylon-aaa-3d-menu</code>)</div>
+          </a>
+          <a class="shot" href="https://crowbarhunt.online">
+            <img src="./assets/showcase/crowbarhunt-lab.jpg" alt="CrowbarHunt Story Lab" loading="lazy" />
+            <div class="shot-caption">Dark-Fog 3D Lab (<code>babylon-scene-and-maps</code> + Blender 5.1)</div>
+          </a>
+          <a class="shot" href="https://crowbarhunt.online">
+            <img src="./assets/showcase/crowbarhunt-pvp.jpg" alt="CrowbarHunt 60 FPS WebGPU PvP Arena" loading="lazy" />
+            <div class="shot-caption">60 FPS WebGPU PvP Arena (<code>babylon-perf-and-glb-opt</code>)</div>
+          </a>
+          <a class="shot contain" href="https://crowbarhunt.online">
+            <img src="./assets/showcase/crowbarhunt-f3-perf.jpg" alt="CrowbarHunt live F3 RuntimePerfHud" loading="lazy" />
+            <div class="shot-caption">Live <code>[F3]</code> AI Telemetry HUD (<code>RuntimePerfHud.ts</code>)</div>
+          </a>
+        </div>
+      </section>
+
+      <section id="faq">
+        <h2>FAQ — When Should You Use Babylonicomicon?</h2>
+        <div class="faq-item">
+          <h3>Why Babylonicomicon instead of Unity WebGL or a generic Three.js prompt?</h3>
+          <p>
+            Unity WebGL builds often ship 40–100+ MB loading screens and struggle on mobile, while generic AI prompts fall back to
+            outdated Babylon v5–v8 APIs and break WebGPU lighting. Babylonicomicon enforces modern Babylon.js 9 + WebGPU + Havok V2
+            APIs, ≤4 lights/mesh, automatic barrel tree-shaking, lossless GLB compression, and `[F3]` JSON profiling.
+          </p>
+        </div>
+        <div class="faq-item">
+          <h3>Which AI coding agents support Babylonicomicon?</h3>
+          <p>
+            Google Antigravity, Claude Code, OpenAI Codex, Cursor, and any agent that reads <code>AGENTS.md</code> or
+            <code>.agents/skills/*/SKILL.md</code> (also installable via <code>npx skills add polymaxcube/babylonicomicon</code>).
+          </p>
+        </div>
+        <div class="faq-item">
+          <h3>Does Babylonicomicon inject any tracking or analytics into my games?</h3>
+          <p>
+            No. Zero tracking code ever enters <code>src/</code> or your built game bundles. Repository statistics live strictly on
+            GitHub's separate <code>stats</code> branch.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="container">
+      <span>MIT License · Created by <a href="https://github.com/polymaxcube">Samiti (polymaxcube)</a></span>
+      <span>
+        <a href="https://github.com/polymaxcube/babylonicomicon">GitHub</a> ·
+        <a href="https://github.com/polymaxcube/babylonicomicon/discussions">Showcase Discussions</a> ·
+        <a href="./llms.txt">llms.txt</a>
+      </span>
+    </footer>
+
+    <script>
+      document.querySelectorAll("[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const target = document.getElementById(btn.getAttribute("data-copy"));
+          if (!target) return;
+          try {
+            await navigator.clipboard.writeText(target.textContent.trim());
+            const prev = btn.textContent;
+            btn.textContent = "COPIED!";
+            setTimeout(() => (btn.textContent = prev), 1400);
+          } catch {}
+        });
+      });
+    </script>
+  </body>
+</html>
