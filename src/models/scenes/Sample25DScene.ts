@@ -24,6 +24,7 @@ import {
 } from "@babylonjs/core";
 import levelData from "@/data/maps/sample25dLevel.json";
 import { SpriteSheetAnimator } from "@/models/2d/SpriteSheetAnimator";
+import { buildGlassPlatformSystem } from "@/models/2d/GlassPlatformBuilder";
 
 interface BoxPlatform {
   x: number;
@@ -35,7 +36,7 @@ interface BoxPlatform {
 }
 
 interface MovingPlatformRuntime extends BoxPlatform {
-  mesh: Mesh;
+  root: TransformNode;
   x1: number;
   y1: number;
   x2: number;
@@ -204,13 +205,6 @@ export async function createSample25DScene(
   stoneMat.metallic = 0.08;
   stoneMat.maxSimultaneousLights = 4;
 
-  const trimMat = new PBRMaterial("cryptTrimMat", scene);
-  trimMat.albedoColor = new Color3(0.14, 0.34, 0.28);
-  trimMat.emissiveColor = new Color3(0.03, 0.12, 0.09);
-  trimMat.roughness = 0.72;
-  trimMat.metallic = 0.15;
-  trimMat.maxSimultaneousLights = 4;
-
   const bgArchMat = new PBRMaterial("bgArchMat", scene);
   bgArchMat.albedoColor = new Color3(0.13, 0.15, 0.20);
   bgArchMat.roughness = 0.92;
@@ -242,28 +236,9 @@ export async function createSample25DScene(
   padMat.roughness = 0.35;
   padMat.maxSimultaneousLights = 4;
 
-  // --- 1-Draw-Call ThinInstance Static Stone Platforms & Moss Trim ---
+  // --- AAA 5-Layer Tempered Emerald Glass Platforms (Recessed Plinth + Steel Ribs + Custom Glass Shader + Rim Glow) ---
   const staticPlatforms: BoxPlatform[] = levelData.platforms.map((p) => ({ ...p }));
-  const stoneProto = MeshBuilder.CreateBox("stonePlatformProto", { width: 1, height: 1, depth: 2.6 }, scene);
-  stoneProto.material = stoneMat;
-  const trimProto = MeshBuilder.CreateBox("stoneTrimProto", { width: 1, height: 0.14, depth: 2.74 }, scene);
-  trimProto.material = trimMat;
-
-  const stoneMatrices = new Float32Array(staticPlatforms.length * 16);
-  const trimMatrices = new Float32Array(staticPlatforms.length * 16);
-  staticPlatforms.forEach((p, idx) => {
-    const mStone = Matrix.Scaling(p.w, p.h, 1).multiply(Matrix.Translation(p.x, p.y, 0));
-    mStone.copyToArray(stoneMatrices, idx * 16);
-
-    const mTrim = Matrix.Scaling(p.w + 0.06, 1, 1).multiply(
-      Matrix.Translation(p.x, p.y + p.h * 0.5 + 0.05, 0)
-    );
-    mTrim.copyToArray(trimMatrices, idx * 16);
-  });
-  stoneProto.thinInstanceSetBuffer("matrix", stoneMatrices, 16, true);
-  trimProto.thinInstanceSetBuffer("matrix", trimMatrices, 16, true);
-  stoneProto.freezeWorldMatrix();
-  trimProto.freezeWorldMatrix();
+  const glassPlatforms = buildGlassPlatformSystem(scene, staticPlatforms, glow);
 
   // --- Background Layer (Z = +4.2..+7.5 m): Gothic Pillars, Arches & Crimson Moon Windows ---
   const bgWall = MeshBuilder.CreatePlane("cryptBackdrop", { width: 92, height: 26 }, scene);
@@ -329,13 +304,12 @@ export async function createSample25DScene(
     torchFlames.push(flame);
   }
 
-  // --- Moving Floating Rune Platforms ---
+  // --- Moving Floating Tempered Glass Sky-Bridges ---
   const movingPlatforms: MovingPlatformRuntime[] = levelData.movingPlatforms.map((mp, idx) => {
-    const mesh = MeshBuilder.CreateBox(`movingPlat_${idx}`, { width: mp.w, height: mp.h, depth: 2.3 }, scene);
-    mesh.material = trimMat;
-    mesh.position.set(mp.x1, mp.y1, 0);
+    const root = glassPlatforms.createMovingDeck(`movingGlassPlat_${idx}`, mp.w, mp.h);
+    root.position.set(mp.x1, mp.y1, 0);
     return {
-      mesh,
+      root,
       x: mp.x1,
       y: mp.y1,
       w: mp.w,
@@ -489,6 +463,23 @@ export async function createSample25DScene(
   heroShadow.material = contactShadowMat;
   heroShadow.isPickable = false;
 
+  // Subtle mirrored reflection of the heroine shimmering inside the glossy glass floor!
+  const heroReflectMat = new StandardMaterial("heroGlassReflectMat", scene);
+  heroReflectMat.diffuseTexture = heroSheetTex;
+  heroReflectMat.useAlphaFromDiffuseTexture = true;
+  heroReflectMat.emissiveColor = new Color3(0.32, 0.78, 0.72);
+  heroReflectMat.disableLighting = true;
+  heroReflectMat.backFaceCulling = false;
+  heroReflectMat.alpha = 0.22;
+  const heroReflectMesh = MeshBuilder.CreatePlane(
+    "heroGlassReflection",
+    { width: heroPlaneSize, height: heroPlaneSize },
+    scene
+  );
+  heroReflectMesh.material = heroReflectMat;
+  heroReflectMesh.isPickable = false;
+  heroReflectMesh.alphaIndex = 2;
+
   // Player state (tight 2D/2.5D platformer physics)
   let px = levelData.spawn.x;
   let py = levelData.spawn.y;
@@ -627,10 +618,12 @@ export async function createSample25DScene(
   window.addEventListener("keyup", onKeyUp);
   resetPlayer();
 
-  // Camera smooth tracking state
+  // Camera smooth tracking state + reusable scratch vectors (zero per-frame GC)
   let camX = px;
   let camY = py + 1.6;
   let ghostSpawnAcc = 0;
+  const heroFootVec = new Vector3();
+  const camTargetVec = new Vector3();
 
   scene.onBeforeRenderObservable.add(() => {
     const dt = Math.min(0.04, Math.max(0.001, engine.getDeltaTime() / 1000));
@@ -645,7 +638,7 @@ export async function createSample25DScene(
       mp.y = mp.y1 + (mp.y2 - mp.y1) * t;
       mp.vx = (mp.x - prevX) / dt;
       mp.vy = (mp.y - prevY) / dt;
-      mp.mesh.position.set(mp.x, mp.y, 0);
+      mp.root.position.set(mp.x, mp.y, 0);
     }
 
     const allPlatforms: BoxPlatform[] = [...staticPlatforms, ...movingPlatforms];
@@ -836,13 +829,16 @@ export async function createSample25DScene(
     heroPivot.position.set(px, footY, 0);
     heroPivot.scaling.set(facing * sxScale, syScale, 1);
 
-    // Project soft contact shadow onto the highest platform directly below the heroine
+    // Project soft contact shadow + glossy glass floor reflection onto the highest platform below
     let shadowGroundY = -Infinity;
+    let shadowEdgeMargin = 0;
     for (const p of allPlatforms) {
-      if (Math.abs(px - p.x) <= p.w * 0.5 + 0.15) {
+      const distFromEdge = p.w * 0.5 - Math.abs(px - p.x);
+      if (distFromEdge >= -0.15) {
         const surfY = p.y + p.h * 0.5 + 0.135;
         if (surfY <= footY + 0.2 && surfY > shadowGroundY) {
           shadowGroundY = surfY;
+          shadowEdgeMargin = distFromEdge;
         }
       }
     }
@@ -852,9 +848,28 @@ export async function createSample25DScene(
       heroShadow.setEnabled(true);
       heroShadow.position.set(px, shadowGroundY, 0);
       heroShadow.scaling.set(sScale * 1.15, sScale * 0.55, 1);
-      contactShadowMat.alpha = Math.max(0.16, 0.85 - hAbove * 0.14);
+      contactShadowMat.alpha = Math.max(0.14, 0.72 - hAbove * 0.14);
+
+      // Show subtle upside-down mirror reflection inside the glass top when standing/running safely over deck
+      const edgeFade = Math.max(0, Math.min(1, shadowEdgeMargin / 0.55));
+      const heightFade = Math.max(0, 1 - hAbove * 0.65);
+      const reflectAlpha = (isOrtho2D ? 0 : 0.26) * edgeFade * heightFade;
+      if (reflectAlpha > 0.02) {
+        heroReflectMesh.setEnabled(true);
+        const reflectScaleY = 0.48;
+        heroReflectMesh.position.set(
+          px,
+          shadowGroundY - footAnchorOffsetY * reflectScaleY - hAbove * 0.42 - 0.02,
+          0.03
+        );
+        heroReflectMesh.scaling.set(facing * sxScale, -reflectScaleY * syScale, 1);
+        heroReflectMat.alpha = reflectAlpha;
+      } else {
+        heroReflectMesh.setEnabled(false);
+      }
     } else {
       heroShadow.setEnabled(false);
+      heroReflectMesh.setEnabled(false);
     }
 
     for (let i = ghosts.length - 1; i >= 0; i--) {
@@ -905,7 +920,12 @@ export async function createSample25DScene(
 
     const camZ = isOrtho2D ? -18.0 : -14.8;
     camera.position.set(camX + sx, camY + (isOrtho2D ? 0 : 1.15) + sy, camZ);
-    camera.setTarget(new Vector3(camX + sx * 0.35, camY - 0.15 + sy * 0.35, 0));
+    camTargetVec.set(camX + sx * 0.35, camY - 0.15 + sy * 0.35, 0);
+    camera.setTarget(camTargetVec);
+
+    // Update glass shader dynamic reflections (camera angle, heroine foot halo, torch shimmer)
+    heroFootVec.set(px, footY, 0);
+    glassPlatforms.update(camera.position, heroFootVec, torchLight.position, animTime);
   });
 
   scene.onDisposeObservable.add(() => {
@@ -917,6 +937,9 @@ export async function createSample25DScene(
       g.mat.dispose();
       g.tex.dispose();
     }
+    glassPlatforms.dispose();
+    heroReflectMesh.dispose();
+    heroReflectMat.dispose();
     embers.dispose();
     particleTex.dispose();
     heroSheetTex.dispose();

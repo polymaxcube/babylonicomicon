@@ -75,13 +75,19 @@ Never slice raw AI-generated or hand-drawn sprite sheets directly into a uniform
 
 ---
 
-## 4. 1-Draw-Call Tilemaps & Multi-Layer 2.5D Parallax
+## 4. 1-Draw-Call Tilemaps, Multi-Layer 2.5D Parallax & Architectural Glass Decks
 
 - **Never spawn 500 individual `CreateBox` or `CreatePlane` meshes** for ground/wall tiles — batch identical tiles into **1 `ThinInstance` buffer** (`thinInstanceSetBuffer("matrix", ...)`), or merge static diorama chunks per material (`Mesh.MergeMeshes`) and freeze static matrices (`mesh.freezeWorldMatrix()`).
 - **3-Depth-Layer 2.5D Diorama Composition**:
   1. **Background (`Z = +3.5 to +10 m`)**: Towering gothic arches, distant glowing windows, mountains, silhouettes, and ambient dust/ember particles.
   2. **Playable Midground (`Z = 0`)**: Beveled 3D platforms, hazards, moving platforms, collectibles, enemies, and the player strictly constrained to `Z = 0`.
   3. **Foreground Framing (`Z = -2.2 to -3.2 m`)**: Dark silhouetted pillars, hanging chains, or foliage passing softly in front of the camera for natural parallax depth (set `isPickable = false` and never block visibility of the player's core lane).
+- **5-Layer AAA Architectural Glass Platforms (`src/models/2d/GlassPlatformBuilder.ts`)** — never just lower `alpha` on a flat box (that looks like cheap plastic). Build glass surfaces with:
+  1. **Recessed structural plinth** inset below/inward so the thick glass overhangs cleanly.
+  2. **Visible internal steel truss beams & modular cross-ribs** (`ThinInstance`) directly under the glass so transparency reveals real 3D structure.
+  3. **Dual-backend GLSL glass `ShaderMaterial` (WebGPU + WebGL2)**: world-space panel joints (zero UV stretch across different platform widths), Schlick Fresnel (clearer top face ~0.30–0.45 alpha, dense bright emerald-jade Total Internal Reflection ~0.75–0.94 alpha on thick cut vertical edges), gliding view-dependent diagonal specular streaks, and reactive light pools for nearby torches + character footsteps.
+  4. **Thin luminous cut-glass chamfer lip** (`ThinInstance` + tightly scoped `GlowLayer`) for crisp platformer ledge readability.
+  5. **Subtle inverted floor reflection plane** reusing the hero's spritesheet texture beneath their feet (fading smoothly with height, near platform edges, and in Pure 2D Ortho).
 
 ---
 
