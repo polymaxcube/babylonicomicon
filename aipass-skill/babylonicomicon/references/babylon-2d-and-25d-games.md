@@ -47,11 +47,13 @@ Never slice raw AI-generated or hand-drawn sprite sheets directly into a uniform
 
 1. **Dark-Environment Value Separation**:
    - Design character costumes to contrast sharply against the background luminance (e.g., bright off-white blouse + vivid crimson accent + white socks against dark blue-slate gothic crypts) with **3.5-heads-tall HD-2D proportions** (*Octopath Traveler* / *Momodora* / *Deedlit* style) and clear negative space between arms, torso, and legs.
-2. **Uniform 4×4 State Layout (16 Frames, All Facing Right)**:
+2. **Uniform 4×5 State Layout (20 Frames, All Facing Right — True 8-Frame Alternating Run Cycle)**:
    - **Row 0**: Idle (4 subtle breathing/hair-sway frames).
-   - **Row 1**: Run Cycle (4 side-view contact/passing stride frames).
-   - **Row 2**: Jump & Fall (Rise → Apex → Fall A → Fall B / Land Prep).
-   - **Row 3**: Special States (Dash Startup → Full Horizontal Dash → Land Impact Squash → Victory).
+   - **Row 1**: Run Step 1 (4 frames — *Richard Williams*: Contact R → Down/Recoil R → Passing R→L → Push-Off R; bright near leg forward, near arm swinging back → forward).
+   - **Row 2**: Run Step 2 (4 frames — **exact 180° opposite**: Contact L → Down/Recoil L → Passing L→R → Push-Off L; far leg forward, near arm swinging forward across chest → back).
+   - **Row 3**: Jump & Fall (Rise → Apex → Fall A → Fall B / Land Prep).
+   - **Row 4**: Special States (Dash Startup → Full Horizontal Dash → Land Impact Squash → Victory).
+   - **Preventing the AI "Same-Leg Bug"**: AI generators routinely repeat the same forward leg across all run frames if prompted with text alone (making characters hop/gallop). Always: (a) pass a **single standing Idle frame** for character identity (never an old broken run sheet), (b) provide a **color-coded 4×2 mannequin pose blueprint** (`RED = near limbs in front`, `BLUE = far limbs behind`) with exact 180° limb opposition between Rows 1 and 2, (c) apply subtle **cool-shadow depth shading to the far leg** so left vs. right strides stay readable in fast motion, (d) align run frames to a **double-wave head-bounce arc** (`Down` frames planted on floor baseline, `Push-Off` frames lifted slightly airborne) instead of clamping every airborne toe flat to the ground, and (e) scale run FPS proportionally to horizontal velocity (`SpriteSheetAnimator.update(dt, speedScale)`).
    - Generate on a flat solid chroma-key color absent from the character palette (e.g. `#00FF00` with zero green on the character, zero shadows, zero grid lines, zero text).
 3. **Automated Extraction, Despill & Ground-Baseline Locking (`scripts/process-spritesheet.py`)**:
    - **Chroma-Key + Film-Grade Green Despill**: Clamp `G = min(G, max(R, B))` on all edge/boundary pixels within 2 px of transparency and zero RGB on fully transparent pixels so mip/bilinear filtering never leaks green fringes.

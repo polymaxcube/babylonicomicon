@@ -73,11 +73,11 @@ export class SpriteSheetAnimator<TClip extends string> {
     this.applyCurrentFrame(true);
   }
 
-  public update(dt: number): void {
+  public update(dt: number, speedScale = 1): void {
     const def = this.clips[this.currentClip];
     if (!def || def.frames.length <= 1 || def.fps <= 0) return;
 
-    this.elapsed += dt;
+    this.elapsed += dt * Math.max(0.1, speedScale);
     const step = 1 / def.fps;
     while (this.elapsed >= step) {
       this.elapsed -= step;

@@ -83,14 +83,22 @@ type HeroAnimClip =
 
 const SCHOOLGIRL_CLIPS = {
   idle: { frames: [[0, 0], [1, 0], [2, 0], [3, 0]], fps: 4.5, loop: true },
-  run: { frames: [[0, 1], [1, 1], [2, 1], [3, 1]], fps: 10.5, loop: true },
-  jumpRise: { frames: [[0, 2]], fps: 1, loop: false },
-  jumpApex: { frames: [[1, 2]], fps: 1, loop: false },
-  fall: { frames: [[2, 2], [3, 2]], fps: 6.5, loop: true },
-  dashStart: { frames: [[0, 3]], fps: 1, loop: false },
-  dashBurst: { frames: [[1, 3]], fps: 1, loop: false },
-  land: { frames: [[2, 3]], fps: 1, loop: false },
-  victory: { frames: [[3, 3]], fps: 1, loop: false },
+  // True 8-frame alternating left/right Richard Williams run cycle (Row 1 = Step R, Row 2 = Step L)
+  run: {
+    frames: [
+      [0, 1], [1, 1], [2, 1], [3, 1],
+      [0, 2], [1, 2], [2, 2], [3, 2],
+    ],
+    fps: 12.5,
+    loop: true,
+  },
+  jumpRise: { frames: [[0, 3]], fps: 1, loop: false },
+  jumpApex: { frames: [[1, 3]], fps: 1, loop: false },
+  fall: { frames: [[2, 3], [3, 3]], fps: 6.5, loop: true },
+  dashStart: { frames: [[0, 4]], fps: 1, loop: false },
+  dashBurst: { frames: [[1, 4]], fps: 1, loop: false },
+  land: { frames: [[2, 4]], fps: 1, loop: false },
+  victory: { frames: [[3, 4]], fps: 1, loop: false },
 } as const;
 
 /**
@@ -402,9 +410,9 @@ export async function createSample25DScene(
   embers.blendMode = ParticleSystem.BLENDMODE_ADD;
   embers.start();
 
-  // --- Lit HD-2D Thai Student Uniform Heroine (4x4 Baseline-Locked Spritesheet receiving real 3D lights) ---
+  // --- Lit HD-2D Thai Student Uniform Heroine (4x5 Atlas with 8-Frame Alternating Run Cycle) ---
   const heroSheetTex = new Texture(
-    "./textures/schoolgirl_spritesheet.png?v=2",
+    "./textures/schoolgirl_spritesheet.png?v=3",
     scene,
     true, // noMipmap: keeps crisp anime outlines & collar stripes sharp at any zoom
     true, // invertY: Babylon standard (row 0 = top of PNG)
@@ -416,11 +424,11 @@ export async function createSample25DScene(
   const animator = new SpriteSheetAnimator<HeroAnimClip>(
     heroSheetTex,
     4,
-    4,
+    5,
     SCHOOLGIRL_CLIPS,
     "idle",
     1024,
-    1024
+    1280
   );
 
   const heroMat = new StandardMaterial("schoolgirlSpriteMat", scene);
@@ -820,7 +828,9 @@ export async function createSample25DScene(
       nextClip = "run";
     }
     animator.play(nextClip);
-    animator.update(dt);
+    // Scale run cycle playback speed smoothly with horizontal velocity to prevent foot-sliding
+    const animSpeed = nextClip === "run" ? Math.max(0.55, Math.min(1.15, Math.abs(vx) / 7.4)) : 1;
+    animator.update(dt, animSpeed);
 
     const footY = py - heroHalfH + 0.11;
     const idleBreath = nextClip === "idle" ? Math.sin(animTime * 3.1) * 0.012 : 0;
