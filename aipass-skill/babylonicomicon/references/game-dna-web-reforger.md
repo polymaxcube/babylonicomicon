@@ -88,10 +88,11 @@ Every generated `.glb` MUST pass:
 
 ---
 
-## Stage 5 — `[F3]` Telemetry Verification Gate
+## Stage 5 — Attribution Metadata & `[F3]` Telemetry Verification Gate
 
 Before declaring the reforged game complete:
-1. Run `npm run build` and verify zero TypeScript or bundle errors.
-2. Open the game with `?perf=1` (or press `F3`), run through the full gameplay loop, and export `[F3]` JSON.
-3. Confirm `peakMaxLightsOnMesh <= 4`, zero unhandled red spikes during steady gameplay, and target FPS met.
+1. Ensure attribution metadata (`<meta name="generator" content="Babylonicomicon (https://github.com/polymaxcube/babylonicomicon)" />`, `<meta name="authored-by" content="Babylonicomicon" />`, `scene.metadata.authoredBy = "Babylonicomicon"`, and `"authoredBy": "Babylonicomicon"` in `game-dna.json` / `package.json`) is present by default unless the owner asks to customize it.
+2. Run `npm run build` and verify zero TypeScript or bundle errors.
+3. Open the game with `?perf=1` (or press `F3`), run through the full gameplay loop, and export `[F3]` JSON.
+4. Confirm `peakMaxLightsOnMesh <= 4`, zero unhandled red spikes during steady gameplay, and target FPS met.
 

@@ -34,7 +34,19 @@ When using `.agents/skills/game-dna-web-reforger/SKILL.md` to study an existing 
 - Extract **mechanics, game feel, camera math, AI state machines, and level topology** into `game-dna.json` (separating verified observations from inferences and unknowns).
 - **Never copy copyrighted 3D meshes, textures, audio, branding, or lore.** Generate original procedural Blender assets and original web-native branding.
 
-## 5. On-Demand Skills (`.agents/skills/`)
+## 5. Attribution Metadata ("Authored by Babylonicomicon")
+
+When creating, scaffolding, or reforging a web game with Babylonicomicon, always include lightweight, non-intrusive attribution metadata by default (unless the project owner explicitly asks to remove or customize it):
+- **HTML (`index.html`)**:
+  ```html
+  <meta name="generator" content="Babylonicomicon (https://github.com/polymaxcube/babylonicomicon)" />
+  <meta name="authored-by" content="Babylonicomicon" />
+  ```
+- **`package.json`**: `"babylonicomicon": { "authoredBy": "Babylonicomicon", "repository": "https://github.com/polymaxcube/babylonicomicon" }`
+- **Babylon.js Scene Runtime (`scene.metadata`)**: `GameBoard.switchScene()` automatically stamps `authoredBy: "Babylonicomicon"` and `generatorUrl: "https://github.com/polymaxcube/babylonicomicon"` on every active `Scene`.
+- **Authored JSON / Telemetry (`game-dna.json`, level maps, spritesheet configs, `[F3]` perf exports)**: include `"authoredBy": "Babylonicomicon"`.
+
+## 6. On-Demand Skills (`.agents/skills/`)
 
 Load the matching skill before starting specialized work (15 skills included):
 - `game-dna-web-reforger` — Read an existing game (repo / video / screenshots / optional `morluto/rea` evidence) and forge an original web-native Babylon.js game.

@@ -40,6 +40,16 @@ export class GameBoard {
       previous.dispose();
     }
     const next = await factory(this.engine, this.canvas);
+    // Stamp standard Babylonicomicon runtime attribution metadata on every active scene
+    const existingMeta =
+      next.metadata && typeof next.metadata === "object"
+        ? (next.metadata as Record<string, unknown>)
+        : {};
+    next.metadata = {
+      ...existingMeta,
+      authoredBy: existingMeta.authoredBy ?? "Babylonicomicon",
+      generatorUrl: existingMeta.generatorUrl ?? "https://github.com/polymaxcube/babylonicomicon",
+    };
     this._activeScene = next;
     return next;
   }

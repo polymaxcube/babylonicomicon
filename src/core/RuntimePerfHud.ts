@@ -59,6 +59,8 @@ export interface PerfSpikeEvent {
 }
 
 export interface RuntimePerfReport {
+  authoredBy: string;
+  generatorUrl: string;
   exportedAt: string;
   url: string;
   backend: string;
@@ -481,6 +483,8 @@ export class RuntimePerfHud {
       this._sessionStartMs > 0 ? round2((performance.now() - this._sessionStartMs) / 1000) : 0;
 
     return {
+      authoredBy: "Babylonicomicon",
+      generatorUrl: "https://github.com/polymaxcube/babylonicomicon",
       exportedAt: new Date().toISOString(),
       url: typeof window !== "undefined" ? window.location.href : "",
       backend: detectBackendLabel(this._engine),
