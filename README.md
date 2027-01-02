@@ -52,7 +52,7 @@ npm install
 npm run dev
 ```
 
-**Option B — Add Babylonicomicon's 13 skills to any existing project via [`skills.sh`](https://skills.sh):**
+**Option B — Add Babylonicomicon's 15 skills to any existing project via [`skills.sh`](https://skills.sh):**
 ```bash
 npx skills add polymaxcube/babylonicomicon
 ```
@@ -93,12 +93,13 @@ Point AI at an existing game folder OR drop a short clip/screenshots into `refer
 
 ---
 
-## The Grimoire Skill Index (14 Skills in `.agents/skills/`)
+## The Grimoire Skill Index (15 Skills in `.agents/skills/`)
 
 | Skill | Purpose | Verification Gate |
 |---|---|---|
 | [`game-dna-web-reforger`](./.agents/skills/game-dna-web-reforger/SKILL.md) | Read an existing game (repo / video / screenshots / optional [`morluto/rea`](https://github.com/morluto/rea) evidence) → `game-dna.json` → original web-native Babylon.js game | Greybox feel check + `[F3]` report |
-| [`babylon-2d-and-25d-games`](./.agents/skills/babylon-2d-and-25d-games/SKILL.md) | Pure 2D Orthographic & HD-2D / 2.5D perspective dioramas, lit pixel-art sprites, 1-draw-call `ThinInstance` tilemaps, coyote time / jump buffer / dash | `npm run build` + resize + `[F3]` check |
+| [`babylon-2d-and-25d-games`](./.agents/skills/babylon-2d-and-25d-games/SKILL.md) | Pure 2D Orthographic & HD-2D / 2.5D perspective dioramas, 8-frame alternating sprites, 5-layer emerald glass decks, `ThinInstance` tilemaps, coyote time / jump buffer / dash | `npm run build` + resize + `[F3]` check |
+| [`babylon-2d-ledge-grab`](./.agents/skills/babylon-2d-ledge-grab/SKILL.md) | Dedicated 4×4 ledge-grab & mantling spritesheets (`LedgeGrab`, `LedgeHang`, `LedgeClimb`, `LedgeDrop`, `LedgeJump`), per-frame hand-anchor corner locking, shared 2D / 2.5D `LedgeController` | All 5 ledge states + flip + 2D/2.5D Chrome QA |
 | [`babylon-9-core-and-webgpu`](./.agents/skills/babylon-9-core-and-webgpu/SKILL.md) | Modern Babylon.js 9 APIs, WebGPU init/WebGL2 fallback, Audio Engine V2, `LoadAssetContainerAsync`, `ThinInstance` GPU buffers, and `<= 4` light budgets | `tsc --noEmit` + disposal & light checks |
 | [`babylon-havok-physics`](./.agents/skills/babylon-havok-physics/SKILL.md) | Havok Physics V2 lazy WASM init, `PhysicsCharacterController` (slopes, stairs, moving platforms), `ANIMATED` doors, triggers, bitmasks, and raycast/shapeCast | `tsc --noEmit` + clean velocity/respawn check |
 | [`babylon-webgpu-shaders-vfx`](./.agents/skills/babylon-webgpu-shaders-vfx/SKILL.md) | Dual-backend GLSL `ShaderMaterial`, native WGSL `ShadersStoreWGSL` + UBOs, `NodeMaterial`, Fresnel beams, `GPUParticleSystem`, scoped `GlowLayer`, sharp GUI over blur | WebGPU + WebGL2 dual-backend check |
@@ -144,7 +145,7 @@ blender --background --python scripts/blender/qa_turnaround_render.py -- \
 babylonicomicon/
 ├── AGENTS.md                        # Always-on web-native 3D engineering rules
 ├── llms.txt                         # Machine-readable AI index (llmstxt.org standard)
-├── .agents/skills/                  # 13 modular AI skills (Antigravity / Codex / Claude / Cursor)
+├── .agents/skills/                  # 15 modular AI skills (Antigravity / Codex / Claude / Cursor)
 ├── aipass-skill/                    # Dedicated folder for AiPASS single-skill .zip bundle + guide
 ├── docs/                            # GitHub Pages documentation site + OpenGraph preview
 ├── prompts/                         # Copy-paste prompt cookbooks (EN + TH)

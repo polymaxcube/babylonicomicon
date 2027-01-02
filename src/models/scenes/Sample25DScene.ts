@@ -23,8 +23,15 @@ import {
   Vector3,
 } from "@babylonjs/core";
 import levelData from "@/data/maps/sample25dLevel.json";
+import ledgeSheetData from "@/data/characters/schoolgirlLedgeSheet.json";
 import { SpriteSheetAnimator } from "@/models/2d/SpriteSheetAnimator";
 import { buildGlassPlatformSystem } from "@/models/2d/GlassPlatformBuilder";
+import {
+  LedgeController,
+  type LedgeInput,
+  type LedgePhysicsIO,
+  type LedgeSheetConfig,
+} from "@/models/2d/LedgeController";
 
 interface BoxPlatform {
   x: number;
@@ -457,6 +464,24 @@ export async function createSample25DScene(
   heroMesh.position.set(0, footAnchorOffsetY, 0);
   heroMesh.material = heroMat;
 
+  // Dedicated 4x4 Ledge Grab & Mantling Spritesheet + Controller (shared across 2.5D & Pure 2D!)
+  const ledgeCfg = ledgeSheetData as unknown as LedgeSheetConfig;
+  const ledgeSheetTex = new Texture(
+    ledgeCfg.texture,
+    scene,
+    true, // noMipmap for crisp outlines
+    true, // invertY standard
+    Texture.BILINEAR_SAMPLINGMODE
+  );
+  ledgeSheetTex.hasAlpha = true;
+  ledgeSheetTex.anisotropicFilteringLevel = 4;
+  const ledge = new LedgeController(ledgeSheetTex, ledgeCfg, {
+    planeSize: heroPlaneSize,
+    footAnchorOffsetY,
+    heroHalfW,
+    heroHalfH,
+  });
+
   // Soft 3D ground contact shadow disc beneath the heroine's feet (HD-2D grounding)
   const contactShadowTex = createContactShadowTexture(scene);
   const contactShadowMat = new StandardMaterial("heroContactShadowMat", scene);
@@ -506,6 +531,9 @@ export async function createSample25DScene(
   let animTime = 0;
   let collectedCount = 0;
   let cleared = false;
+  let ledgeJumpQueued = false;
+  let ledgeClimbQueued = false;
+  let ledgeDropQueued = false;
   const ghosts: GhostTrail[] = [];
 
   const keys = new Set<string>();
@@ -536,6 +564,12 @@ export async function createSample25DScene(
     squashStretch = 0;
     cleared = false;
     collectedCount = 0;
+    ledgeJumpQueued = false;
+    ledgeClimbQueued = false;
+    ledgeDropQueued = false;
+    ledge.reset();
+    heroMat.diffuseTexture = heroSheetTex;
+    heroReflectMat.diffuseTexture = heroSheetTex;
     animator.play("idle", true);
     for (const s of shards) {
       s.collected = false;
@@ -560,8 +594,9 @@ export async function createSample25DScene(
     gm.scaling.x = facing;
 
     // Clone shares the underlying GPU texture buffer while freezing this frame's exact UV cell
-    const ghostTex = heroSheetTex.clone();
-    const uv = animator.getCurrentUvFrame();
+    const usingLedge = ledge.isUsingLedgeSheet;
+    const ghostTex = (usingLedge ? ledge.texture : heroSheetTex).clone();
+    const uv = usingLedge ? ledge.getCurrentUvFrame() : animator.getCurrentUvFrame();
     ghostTex.uScale = uv.uScale;
     ghostTex.vScale = uv.vScale;
     ghostTex.uOffset = uv.uOffset;
@@ -594,6 +629,33 @@ export async function createSample25DScene(
 
   const onKeyDown = (e: KeyboardEvent) => {
     keys.add(e.code);
+    if (ledge.isPhysicsLocked) {
+      if (e.code === "Space" && !e.repeat) {
+        e.preventDefault();
+        ledgeJumpQueued = true;
+      } else if ((e.code === "KeyW" || e.code === "ArrowUp") && !e.repeat) {
+        e.preventDefault();
+        ledgeClimbQueued = true;
+      } else if ((e.code === "KeyS" || e.code === "ArrowDown") && !e.repeat) {
+        e.preventDefault();
+        ledgeDropQueued = true;
+      } else if (e.code === "KeyR" && !e.repeat) {
+        resetPlayer();
+      } else if (e.code === "KeyO" && !e.repeat) {
+        isOrtho2D = !isOrtho2D;
+        if (isOrtho2D) {
+          camera.mode = Camera.ORTHOGRAPHIC_CAMERA;
+          syncOrthoBounds(camera, engine);
+        } else {
+          camera.mode = Camera.PERSPECTIVE_CAMERA;
+        }
+        statusBanner(
+          `${isOrtho2D ? "Pure 2D Orthographic" : "2.5D HD-2D Perspective"} · Shards: ${collectedCount} / ${shards.length}`
+        );
+      }
+      return;
+    }
+
     if ((e.code === "Space" || e.code === "KeyW" || e.code === "ArrowUp") && !e.repeat) {
       e.preventDefault();
       triggerJump();
@@ -651,108 +713,149 @@ export async function createSample25DScene(
 
     const allPlatforms: BoxPlatform[] = [...staticPlatforms, ...movingPlatforms];
 
-    // 2. Player horizontal movement + Dash
+    // 2. Player horizontal movement, Dash, Jump & Ledge-Grab Synchronization
     let moveDir = 0;
     if (keys.has("KeyA") || keys.has("ArrowLeft")) moveDir -= 1;
     if (keys.has("KeyD") || keys.has("ArrowRight")) moveDir += 1;
-    if (moveDir !== 0 && dashTimer <= 0) facing = moveDir;
+
+    const ledgeInput: LedgeInput = {
+      moveDir,
+      holdUp: keys.has("KeyW") || keys.has("ArrowUp"),
+      holdDown: keys.has("KeyS") || keys.has("ArrowDown"),
+      jumpPressed: ledgeJumpQueued,
+      climbPressed: ledgeClimbQueued,
+      dropPressed: ledgeDropQueued,
+    };
+    ledgeJumpQueued = false;
+    ledgeClimbQueued = false;
+    ledgeDropQueued = false;
 
     if (dashCooldown > 0) dashCooldown -= dt;
-    if (dashTimer > 0) {
-      dashTimer -= dt;
-      ghostSpawnAcc += dt;
-      if (ghostSpawnAcc >= 0.045) {
-        ghostSpawnAcc = 0;
-        spawnDashGhost();
+
+    if (!ledge.isPhysicsLocked) {
+      if (moveDir !== 0 && dashTimer <= 0) facing = moveDir;
+
+      if (dashTimer > 0) {
+        dashTimer -= dt;
+        ghostSpawnAcc += dt;
+        if (ghostSpawnAcc >= 0.045) {
+          ghostSpawnAcc = 0;
+          spawnDashGhost();
+        }
+      } else {
+        const targetVx = moveDir * 7.4;
+        const accel = grounded ? 58 : 34;
+        if (vx < targetVx) vx = Math.min(targetVx, vx + accel * dt);
+        else if (vx > targetVx) vx = Math.max(targetVx, vx - accel * dt);
       }
-    } else {
-      const targetVx = moveDir * 7.4;
-      const accel = grounded ? 58 : 34;
-      if (vx < targetVx) vx = Math.min(targetVx, vx + accel * dt);
-      else if (vx > targetVx) vx = Math.max(targetVx, vx - accel * dt);
-    }
 
-    // 3. Coyote Time + Jump Buffer + Double Jump + Crisp Fall Gravity
-    coyoteTimer = grounded ? 0.12 : Math.max(0, coyoteTimer - dt);
-    jumpBufferTimer = Math.max(0, jumpBufferTimer - dt);
+      // 3. Coyote Time + Jump Buffer + Double Jump + Crisp Fall Gravity
+      coyoteTimer = grounded ? 0.12 : Math.max(0, coyoteTimer - dt);
+      jumpBufferTimer = Math.max(0, jumpBufferTimer - dt);
 
-    if (jumpBufferTimer > 0) {
-      if (coyoteTimer > 0) {
-        vy = 11.4;
-        grounded = false;
-        coyoteTimer = 0;
-        jumpBufferTimer = 0;
-        landTimer = 0;
-        squashStretch = 0.08;
-      } else if (airJumpsLeft > 0) {
-        vy = 10.4;
-        airJumpsLeft--;
-        jumpBufferTimer = 0;
-        landTimer = 0;
-        squashStretch = 0.09;
-        spawnDashGhost();
-      }
-    }
-
-    if (dashTimer <= 0) {
-      const grav = vy < 0 ? -34.0 : -24.0;
-      vy = Math.max(-22, vy + grav * dt);
-    }
-
-    // 4. Swept 2D AABB Collision Resolution (X then Y)
-    px += vx * dt;
-    for (const p of allPlatforms) {
-      const overlapY = Math.abs(py - p.y) < heroHalfH + p.h * 0.5 - 0.04;
-      if (!overlapY) continue;
-      const minDx = heroHalfW + p.w * 0.5;
-      const dx = px - p.x;
-      if (Math.abs(dx) < minDx) {
-        px = dx >= 0 ? p.x + minDx : p.x - minDx;
-        vx = 0;
-      }
-    }
-
-    const wasGrounded = grounded;
-    grounded = false;
-    py += vy * dt;
-    for (const p of allPlatforms) {
-      const overlapX = Math.abs(px - p.x) < heroHalfW + p.w * 0.5 - 0.06;
-      if (!overlapX) continue;
-      const minDy = heroHalfH + p.h * 0.5;
-      const dy = py - p.y;
-      if (Math.abs(dy) < minDy) {
-        if (dy >= 0 && vy <= (p.vy ?? 0) + 0.5) {
-          py = p.y + minDy;
-          if (!wasGrounded && vy < -4.5) {
-            landTimer = 0.11;
-            squashStretch = -0.08;
-          }
-          if (!wasGrounded && vy < -10) shakeAmp = Math.max(shakeAmp, 0.07);
-          vy = 0;
-          grounded = true;
-          airJumpsLeft = 1;
-          if (p.vx) px += p.vx * dt;
-        } else if (dy < 0 && vy > 0) {
-          py = p.y - minDy;
-          vy = 0;
+      if (jumpBufferTimer > 0) {
+        if (coyoteTimer > 0) {
+          vy = 11.4;
+          grounded = false;
+          coyoteTimer = 0;
+          jumpBufferTimer = 0;
+          landTimer = 0;
+          squashStretch = 0.08;
+        } else if (airJumpsLeft > 0) {
+          vy = 10.4;
+          airJumpsLeft--;
+          jumpBufferTimer = 0;
+          landTimer = 0;
+          squashStretch = 0.09;
+          spawnDashGhost();
         }
       }
-    }
 
-    // Jump pads
-    for (const jp of jumpPadMeshes) {
-      if (Math.abs(px - jp.x) < 0.95 && Math.abs(py - heroHalfH - jp.y) < 0.55 && vy <= 1.5) {
-        vy = 16.4;
-        grounded = false;
-        airJumpsLeft = 1;
-        shakeAmp = Math.max(shakeAmp, 0.11);
+      if (dashTimer <= 0) {
+        const grav = vy < 0 ? -34.0 : -24.0;
+        vy = Math.max(-22, vy + grav * dt);
+      }
+
+      // 4. Swept 2D AABB Collision Resolution (X then Y)
+      px += vx * dt;
+      for (const p of allPlatforms) {
+        const overlapY = Math.abs(py - p.y) < heroHalfH + p.h * 0.5 - 0.04;
+        if (!overlapY) continue;
+        const minDx = heroHalfW + p.w * 0.5;
+        const dx = px - p.x;
+        if (Math.abs(dx) < minDx) {
+          px = dx >= 0 ? p.x + minDx : p.x - minDx;
+          vx = 0;
+        }
+      }
+
+      const wasGrounded = grounded;
+      grounded = false;
+      py += vy * dt;
+      for (const p of allPlatforms) {
+        const overlapX = Math.abs(px - p.x) < heroHalfW + p.w * 0.5 - 0.06;
+        if (!overlapX) continue;
+        const minDy = heroHalfH + p.h * 0.5;
+        const dy = py - p.y;
+        if (Math.abs(dy) < minDy) {
+          if (dy >= 0 && vy <= (p.vy ?? 0) + 0.5) {
+            py = p.y + minDy;
+            if (!wasGrounded && vy < -4.5) {
+              landTimer = 0.11;
+              squashStretch = -0.08;
+            }
+            if (!wasGrounded && vy < -10) shakeAmp = Math.max(shakeAmp, 0.07);
+            vy = 0;
+            grounded = true;
+            airJumpsLeft = 1;
+            if (p.vx) px += p.vx * dt;
+          } else if (dy < 0 && vy > 0) {
+            py = p.y - minDy;
+            vy = 0;
+          }
+        }
+      }
+
+      // Jump pads
+      for (const jp of jumpPadMeshes) {
+        if (Math.abs(px - jp.x) < 0.95 && Math.abs(py - heroHalfH - jp.y) < 0.55 && vy <= 1.5) {
+          vy = 16.4;
+          grounded = false;
+          airJumpsLeft = 1;
+          shakeAmp = Math.max(shakeAmp, 0.11);
+        }
+      }
+
+      // Respawn on pit fall
+      if (py < levelData.killY) {
+        resetPlayer();
+        return;
       }
     }
 
-    // Respawn on pit fall
-    if (py < levelData.killY) {
-      resetPlayer();
+    // 4b. Ledge Grab detection & 5-state hand-anchored ledge controller (shared by 2.5D & Pure 2D!)
+    const prevLedgeState = ledge.currentState;
+    const physIO: LedgePhysicsIO = { px, py, vx, vy, facing, grounded, airJumpsLeft };
+    if (ledge.tryGrab(physIO, allPlatforms, ledgeInput, dashTimer > 0)) {
+      shakeAmp = Math.max(shakeAmp, 0.045);
+      statusBanner(`Ledge Grab · [W] Climb · [Space] Ledge Jump · [S] Drop · Shards: ${collectedCount} / ${shards.length}`);
     }
+    const ledgeVisual = ledge.update(dt, physIO, ledgeInput, (sh, ghost) => {
+      shakeAmp = Math.max(shakeAmp, sh);
+      if (ghost) spawnDashGhost();
+    });
+    if (prevLedgeState !== "none" && ledge.currentState === "none" && !cleared) {
+      statusBanner(
+        `${isOrtho2D ? "Pure 2D Orthographic" : "2.5D HD-2D Perspective"} · Shards: ${collectedCount} / ${shards.length}`
+      );
+    }
+    px = physIO.px;
+    py = physIO.py;
+    vx = physIO.vx;
+    vy = physIO.vy;
+    facing = physIO.facing;
+    grounded = physIO.grounded;
+    airJumpsLeft = physIO.airJumpsLeft;
 
     // 5. Shards, Patrolling Sentinels, and Extraction Portal
     for (const s of shards) {
@@ -809,35 +912,51 @@ export async function createSample25DScene(
       );
     }
 
-    // 6. Animate schoolgirl spritesheet + ground-anchored pivot + contact shadow + dash ghosts
+    // 6. Animate heroine (dedicated ledge sheet OR preserved 20-frame base locomotion sheet)
     if (landTimer > 0) landTimer = Math.max(0, landTimer - dt);
     squashStretch *= Math.exp(-14 * dt);
 
-    let nextClip: HeroAnimClip = "idle";
-    if (dashTimer > 0) {
-      nextClip = dashTimer > 0.11 ? "dashStart" : "dashBurst";
-    } else if (!grounded) {
-      if (vy > 2.8) nextClip = "jumpRise";
-      else if (vy >= -2.4) nextClip = "jumpApex";
-      else nextClip = "fall";
-    } else if (cleared && Math.abs(vx) < 0.6) {
-      nextClip = "victory";
-    } else if (landTimer > 0 && Math.abs(vx) < 2.2) {
-      nextClip = "land";
-    } else if (Math.abs(vx) > 0.55) {
-      nextClip = "run";
-    }
-    animator.play(nextClip);
-    // Scale run cycle playback speed smoothly with horizontal velocity to prevent foot-sliding
-    const animSpeed = nextClip === "run" ? Math.max(0.55, Math.min(1.15, Math.abs(vx) / 7.4)) : 1;
-    animator.update(dt, animSpeed);
-
     const footY = py - heroHalfH + 0.11;
-    const idleBreath = nextClip === "idle" ? Math.sin(animTime * 3.1) * 0.012 : 0;
-    const syScale = 1 + squashStretch + idleBreath;
-    const sxScale = 1 - squashStretch * 0.65 - idleBreath * 0.4;
-    heroPivot.position.set(px, footY, 0);
-    heroPivot.scaling.set(facing * sxScale, syScale, 1);
+    let syScale = 1;
+    let sxScale = 1;
+
+    if (ledgeVisual.useLedgeSheet) {
+      if (heroMat.diffuseTexture !== ledge.texture) {
+        heroMat.diffuseTexture = ledge.texture;
+        heroReflectMat.diffuseTexture = ledge.texture;
+      }
+      heroPivot.position.set(ledgeVisual.pivotX, ledgeVisual.pivotY, 0);
+      heroPivot.scaling.set(ledgeVisual.facing, 1, 1);
+    } else {
+      if (heroMat.diffuseTexture !== heroSheetTex) {
+        heroMat.diffuseTexture = heroSheetTex;
+        heroReflectMat.diffuseTexture = heroSheetTex;
+      }
+      let nextClip: HeroAnimClip = "idle";
+      if (dashTimer > 0) {
+        nextClip = dashTimer > 0.11 ? "dashStart" : "dashBurst";
+      } else if (!grounded) {
+        if (vy > 2.8) nextClip = "jumpRise";
+        else if (vy >= -2.4) nextClip = "jumpApex";
+        else nextClip = "fall";
+      } else if (cleared && Math.abs(vx) < 0.6) {
+        nextClip = "victory";
+      } else if (landTimer > 0 && Math.abs(vx) < 2.2) {
+        nextClip = "land";
+      } else if (Math.abs(vx) > 0.55) {
+        nextClip = "run";
+      }
+      animator.play(nextClip);
+      // Scale run cycle playback speed smoothly with horizontal velocity to prevent foot-sliding
+      const animSpeed = nextClip === "run" ? Math.max(0.55, Math.min(1.15, Math.abs(vx) / 7.4)) : 1;
+      animator.update(dt, animSpeed);
+
+      const idleBreath = nextClip === "idle" ? Math.sin(animTime * 3.1) * 0.012 : 0;
+      syScale = 1 + squashStretch + idleBreath;
+      sxScale = 1 - squashStretch * 0.65 - idleBreath * 0.4;
+      heroPivot.position.set(px, footY, 0);
+      heroPivot.scaling.set(facing * sxScale, syScale, 1);
+    }
 
     // Project soft contact shadow + glossy glass floor reflection onto the highest platform below
     let shadowGroundY = -Infinity;
@@ -852,18 +971,19 @@ export async function createSample25DScene(
         }
       }
     }
-    if (shadowGroundY > -Infinity) {
+    if (shadowGroundY > -Infinity && ledgeVisual.shadowFactor > 0.05) {
       const hAbove = Math.max(0, footY - shadowGroundY);
       const sScale = Math.max(0.32, 1 - hAbove * 0.13);
       heroShadow.setEnabled(true);
       heroShadow.position.set(px, shadowGroundY, 0);
       heroShadow.scaling.set(sScale * 1.15, sScale * 0.55, 1);
-      contactShadowMat.alpha = Math.max(0.14, 0.72 - hAbove * 0.14);
+      contactShadowMat.alpha = Math.max(0.14, 0.72 - hAbove * 0.14) * ledgeVisual.shadowFactor;
 
       // Show subtle upside-down mirror reflection inside the glass top when standing/running safely over deck
       const edgeFade = Math.max(0, Math.min(1, shadowEdgeMargin / 0.55));
       const heightFade = Math.max(0, 1 - hAbove * 0.65);
-      const reflectAlpha = (isOrtho2D ? 0 : 0.26) * edgeFade * heightFade;
+      const reflectAlpha =
+        (isOrtho2D || ledgeVisual.suppressTopReflection ? 0 : 0.26) * edgeFade * heightFade;
       if (reflectAlpha > 0.02) {
         heroReflectMesh.setEnabled(true);
         const reflectScaleY = 0.48;
@@ -948,6 +1068,7 @@ export async function createSample25DScene(
       g.tex.dispose();
     }
     glassPlatforms.dispose();
+    ledge.dispose();
     heroReflectMesh.dispose();
     heroReflectMat.dispose();
     embers.dispose();

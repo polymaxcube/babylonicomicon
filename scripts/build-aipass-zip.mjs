@@ -28,6 +28,7 @@ const REFERENCE_MAP = [
   { src: "babylon-havok-physics/SKILL.md", out: "babylon-havok-physics.md" },
   { src: "babylon-webgpu-shaders-vfx/SKILL.md", out: "babylon-webgpu-shaders-vfx.md" },
   { src: "babylon-2d-and-25d-games/SKILL.md", out: "babylon-2d-and-25d-games.md" },
+  { src: "babylon-2d-ledge-grab/SKILL.md", out: "babylon-2d-ledge-grab.md" },
   { src: "babylon-aaa-3d-menu/SKILL.md", out: "babylon-aaa-3d-menu.md" },
   { src: "babylon-perf-and-glb-opt/SKILL.md", out: "babylon-perf-and-glb-opt.md" },
   { src: "game-dna-web-reforger/SKILL.md", out: "game-dna-web-reforger.md" },
@@ -57,19 +58,21 @@ You have the complete **Babylonicomicon** 3D web game engineering handbook in \`
    Read \`references/babylon-webgpu-shaders-vfx.md\`
 4. **Pure 2D Orthographic & HD-2D / 2.5D Platformer / Diorama Games:**
    Read \`references/babylon-2d-and-25d-games.md\`
-5. **3D Menu Framing, Camera FOV & Hero Lobby Lighting:**
+5. **2D & 2.5D Ledge Grab, Hang, Mantle Climb, Drop & Vault Jump (Hand-Anchored Spritesheets):**
+   Read \`references/babylon-2d-ledge-grab.md\`
+6. **3D Menu Framing, Camera FOV & Hero Lobby Lighting:**
    Read \`references/babylon-aaa-3d-menu.md\`
-6. **WebGPU Performance Profiling ([F3] JSON Loop) & Lossless GLB Optimization:**
+7. **WebGPU Performance Profiling ([F3] JSON Loop) & Lossless GLB Optimization:**
    Read \`references/babylon-perf-and-glb-opt.md\`
-7. **Reading an Existing Game & Forging an Original Web-Native Babylon.js Version:**
+8. **Reading an Existing Game & Forging an Original Web-Native Babylon.js Version:**
    Read \`references/game-dna-web-reforger.md\`
-8. **Blender 5.x Procedural Props, Orientation (+Z) & Headless EEVEE QA:**
+9. **Blender 5.x Procedural Props, Orientation (+Z) & Headless EEVEE QA:**
    Read \`references/blender-procedural-props.md\`
-9. **Blender 5.x Stylized Characters, Anatomy, Hair & Clean GLB Export:**
-   Read \`references/blender-stylized-characters.md\` and \`references/blender-anime-hair.md\`
-10. **Blender 5.x Real 3D Clothing, Draping Physics & Skin-Weight Transfer:**
+10. **Blender 5.x Stylized Characters, Anatomy, Hair & Clean GLB Export:**
+    Read \`references/blender-stylized-characters.md\` and \`references/blender-anime-hair.md\`
+11. **Blender 5.x Real 3D Clothing, Draping Physics & Skin-Weight Transfer:**
     Read \`references/blender-cloth-garments.md\`
-11. **Blender 5.x NPC & Quadruped (4-Legged Animal) Rigging & Animation:**
+12. **Blender 5.x NPC & Quadruped (4-Legged Animal) Rigging & Animation:**
     Read \`references/blender-npc-rigging.md\`
 
 ## Universal Golden Rules

@@ -71,7 +71,7 @@ function updateHudChrome(mode: DemoMode): void {
     hint.innerHTML =
       mode === "3d"
         ? `Click canvas to lock mouse · <b>WASD</b> Move · <b>Shift</b> Sprint · <b>Space</b> Jump · <b>V</b> 1st/3rd · <b>E</b> Interact · <b>R</b> Respawn · <b>F3</b> Perf`
-        : `<b>A/D or ←/→</b> Move · <b>Space/W</b> Jump &amp; Double Jump · <b>Shift</b> Dash · <b>O</b> Toggle 2.5D / Pure 2D · <b>R</b> Reset · <b>F3</b> Perf`;
+        : `<b>A/D</b> Move · <b>Space/W</b> Jump &amp; Climb Ledge · <b>S</b> Ledge Drop · <b>Shift</b> Dash · <b>O</b> 2.5D / Pure 2D · <b>R</b> Reset · <b>F3</b> Perf`;
   }
 }
 
